@@ -11,5 +11,5 @@ database_id = "5a4c6516-a9b2-4c1a-90c8-ec2dfed321d6"
 
 # Optional environment variables
 [vars]
-# DASHBOARD_URL = "https://raw.githubusercontent.com/YOUR_USER/magnus/main/dashboard.html"
+# DASHBOARD_URL = "https://raw.githubusercontent.com/eror-wgd/Mgnos/refs/heads/main/dashboard.html"
 # SUBSCRIPTION_URL = "https://raw.githubusercontent.com/YOUR_USER/magnus/main/subscription.html"
