@@ -1,0 +1,6 @@
+{
+  "name": "Magnus Gateway",
+  "description": "Magnus Gateway — Cloudflare Workers VLESS & Trojan proxy engine, multi-user telemetry dashboard, subscription portal, and 1-click deployer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

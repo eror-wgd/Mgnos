@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Magnus — Subscription Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="./tailwindcss.js"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['"Outfit"', '"Vazirmatn"', 'sans-serif'],
+              sans: ['"Plus Jakarta Sans"', '"Vazirmatn"', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #f7f8fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eff2f6;
+      --border-hairline: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.09);
+      --emerald-text: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.1);
+      --amber-text: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.1);
+      --crimson-text: #dc2626;
+      --crimson-soft: rgba(220, 38, 38, 0.1);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.dark {
+      --bg-canvas: #0b0e14;
+      --bg-surface: #121721;
+      --bg-subtle: #18202e;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --emerald-text: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.12);
+      --amber-text: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --crimson-text: #f87171;
+      --crimson-soft: rgba(248, 113, 113, 0.12);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif;
+      transition: background-color 260ms var(--ease-out-expo), color 260ms var(--ease-out-expo);
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      transition: border-color 180ms var(--ease-out-expo), background-color 240ms var(--ease-out-expo), transform 220ms var(--ease-out-expo);
+    }
+
+    .surface-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+    }
+
+    .input-field {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      border-radius: 8px;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background-color 160ms ease, transform 140ms var(--ease-out-expo);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      font-weight: 600;
+      transition: border-color 160ms ease, background-color 160ms ease, transform 140ms var(--ease-out-expo);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .app-btn {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-weight: 600;
+      transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .app-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .progress-bar-bg {
+      background-color: var(--bg-subtle);
+    }
+
+    /* Smooth scroll reveal */
+    [data-reveal] {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 520ms var(--ease-out-expo), transform 520ms var(--ease-out-expo);
+      will-change: transform, opacity;
+    }
+
+    [data-reveal].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .modal-overlay {
+      background: rgba(5, 8, 13, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+      * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar (3-zone contract) -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md" style="border-color: var(--border-hairline); background-color: color-mix(in srgb, var(--bg-canvas) 86%, transparent);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+      <a href="#top" class="font-display text-lg font-bold tracking-tight whitespace-nowrap shrink-0" style="color: var(--text-primary);">
+        Magnus
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium" style="color: var(--text-secondary);">
+        <a href="#account-summary" class="hover:opacity-80 transition-opacity whitespace-nowrap shrink-0" data-i18n="navOverview">Overview</a>
+        <a href="#universal-link" class="hover:opacity-80 transition-opacity whitespace-nowrap shrink-0" data-i18n="navUniversal">Universal</a>
+        <a href="#client-formats" class="hover:opacity-80 transition-opacity whitespace-nowrap shrink-0" data-i18n="navFormats">Formats</a>
+        <a href="#quick-import" class="hover:opacity-80 transition-opacity whitespace-nowrap shrink-0" data-i18n="navApps">Clients</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="toggleTheme()" id="theme-toggle" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0" aria-label="Toggle Theme">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label" class="hidden sm:inline">Light</span>
+        </button>
+        <button onclick="toggleLang()" id="lang-toggle" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0" aria-label="Toggle Language">
+          <span id="lang-icon">EN</span>
+          <span id="lang-label" class="hidden sm:inline">فارسی</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+    <!-- Hero Account Header -->
+    <section id="account-summary" data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b" style="border-color: var(--border-hairline);">
+      <div class="space-y-2">
+        <p class="text-xs font-medium tracking-wide" style="color: var(--text-muted);" data-i18n="portalKicker">Magnus Subscription Profile</p>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight" style="color: var(--text-primary);">
+          __USER_NAME__
+        </h1>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono tabular-nums" style="color: var(--text-secondary);">
+          <span id="status-badge" class="font-semibold">__STATUS_CODE__</span>
+          <span aria-hidden="true">·</span>
+          <span><span data-i18n="expires">Expires</span>: __EXPIRY_DATE__</span>
+          <span aria-hidden="true">·</span>
+          <span>IP: <span id="client-ip">Detecting...</span></span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="btn-secondary px-4 py-2.5 text-xs flex items-center gap-2 whitespace-nowrap shrink-0">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.03-.74 4.04-1.76 6.74-2.92 8.09-3.48 3.85-1.6 4.65-1.88 5.17-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.02.07-.02.18-.03.25z"/></svg>
+          <span class="font-mono">support: t.me/KhodePICKO</span>
+        </a>
+        <button onclick="copyLink('link-normal')" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-2 whitespace-nowrap shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          <span data-i18n="copyUniversal">Copy Subscription</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Column: Quota & Support (4 cols) -->
+      <aside class="lg:col-span-4 space-y-5">
+        <!-- Total Traffic Card -->
+        <div data-reveal class="surface-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold" style="color: var(--text-secondary);" data-i18n="totalUsage">Total Usage</span>
+            <span class="text-xs font-mono tabular-nums" style="color: var(--text-muted);" data-i18n="lifetimeQuota">Cycle</span>
+          </div>
+          <div class="flex items-baseline gap-2 font-mono tabular-nums">
+            <span class="text-2xl font-bold" style="color: var(--text-primary);">__TOTAL_GB__</span>
+            <span class="text-xs" style="color: var(--text-secondary);">/ __LIMIT_TOTAL_GB__ GB</span>
+          </div>
+          <div>__TOTAL_PROGRESS__</div>
+        </div>
+
+        <!-- Daily Traffic Card -->
+        <div data-reveal class="surface-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold" style="color: var(--text-secondary);" data-i18n="dailyUsage">Daily Usage</span>
+            <span class="text-xs font-mono tabular-nums" style="color: var(--text-muted);" data-i18n="dailyReset">24h Window</span>
+          </div>
+          <div class="flex items-baseline gap-2 font-mono tabular-nums">
+            <span class="text-2xl font-bold" style="color: var(--text-primary);">__DAILY_GB__</span>
+            <span class="text-xs" style="color: var(--text-secondary);">/ __LIMIT_DAILY_GB__ GB</span>
+          </div>
+          <div>__DAILY_PROGRESS__</div>
+        </div>
+
+        <!-- Account Metadata & Support Card -->
+        <div data-reveal class="surface-card p-5 space-y-4">
+          <h2 class="font-display text-sm font-bold" style="color: var(--text-primary);" data-i18n="accountDetails">Connection & Support</h2>
+
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-3 py-1.5 border-b" style="border-color: var(--border-hairline);">
+              <span style="color: var(--text-secondary);" data-i18n="userIdLabel">User ID</span>
+              <span class="font-mono tabular-nums truncate max-w-[180px]" title="__USER_ID__" style="color: var(--text-primary);">__USER_ID__</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 py-1.5 border-b" style="border-color: var(--border-hairline);">
+              <span style="color: var(--text-secondary);" data-i18n="expires">Expires</span>
+              <span class="font-mono tabular-nums" style="color: var(--text-primary);">__EXPIRY_DATE__</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 py-1.5">
+              <span style="color: var(--text-secondary);" data-i18n="supportLabel">Support</span>
+              <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="font-mono font-semibold hover:underline" style="color: var(--accent);">
+                t.me/KhodePICKO
+              </a>
+            </div>
+          </div>
+
+          <p class="text-xs leading-relaxed" style="color: var(--text-secondary);" data-i18n="supportDesc">
+            Need assistance or configuration help? Reach out directly via Telegram support.
+          </p>
+
+          <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="btn-primary w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2 whitespace-nowrap">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.03-.74 4.04-1.76 6.74-2.92 8.09-3.48 3.85-1.6 4.65-1.88 5.17-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.02.07-.02.18-.03.25z"/></svg>
+            <span class="font-mono">support: t.me/KhodePICKO</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Right Column: Subscription Endpoints & Apps (8 cols) -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Universal Auto-Detecting Link -->
+        <section id="universal-link" data-reveal class="surface-card p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-base font-bold" style="color: var(--text-primary);" data-i18n="universalLink">Universal Auto-Detecting Link</h2>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="universalDesc">Automatically detects your client User-Agent and delivers the optimal configuration format.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="link-normal" value="__SYNC_NORMAL__" readonly class="input-field flex-1 px-3.5 py-2.5 text-xs font-mono" aria-label="Universal subscription link" />
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="copyLink('link-normal')" class="btn-primary px-4 py-2.5 text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span data-i18n="copy">Copy</span>
+              </button>
+              <button onclick="showQRModal(document.getElementById('link-normal').value)" class="btn-secondary px-3 py-2.5 text-xs flex items-center justify-center shrink-0" title="Show QR Code" aria-label="Show QR Code">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Explicit Format Links -->
+        <section id="client-formats" data-reveal class="surface-card p-6 space-y-4">
+          <div>
+            <h2 class="font-display text-base font-bold" style="color: var(--text-primary);" data-i18n="availableFormats">Explicit Format Endpoints</h2>
+            <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="formatsDesc">Request a fixed output structure directly when auto-detection is not used.</p>
+          </div>
+
+          <div class="divide-y" style="border-color: var(--border-hairline);">
+            <!-- Raw -->
+            <div class="py-3 first:pt-0 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="sm:w-36 shrink-0">
+                <div class="text-xs font-semibold" style="color: var(--text-primary);">Raw URI List</div>
+                <div class="text-[11px] font-mono" style="color: var(--text-muted);">?flag=raw</div>
+              </div>
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="text" id="link-raw-fmt" readonly class="input-field flex-1 min-w-0 px-3 py-2 text-xs font-mono" aria-label="Raw subscription link" />
+                <button onclick="copyLink('link-raw-fmt')" class="btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0" data-i18n="copy">Copy</button>
+                <button onclick="showQRModal(document.getElementById('link-raw-fmt').value)" class="btn-secondary p-2 shrink-0" aria-label="Show Raw QR">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Base64 -->
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="sm:w-36 shrink-0">
+                <div class="text-xs font-semibold" style="color: var(--text-primary);">Base64 Bundle</div>
+                <div class="text-[11px] font-mono" style="color: var(--text-muted);">?flag=base64</div>
+              </div>
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="text" id="link-base64-fmt" readonly class="input-field flex-1 min-w-0 px-3 py-2 text-xs font-mono" aria-label="Base64 subscription link" />
+                <button onclick="copyLink('link-base64-fmt')" class="btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0" data-i18n="copy">Copy</button>
+                <button onclick="showQRModal(document.getElementById('link-base64-fmt').value)" class="btn-secondary p-2 shrink-0" aria-label="Show Base64 QR">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Sing-box -->
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="sm:w-36 shrink-0">
+                <div class="text-xs font-semibold" style="color: var(--text-primary);">Sing-box</div>
+                <div class="text-[11px] font-mono" style="color: var(--text-muted);">?flag=singbox</div>
+              </div>
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="text" id="link-singbox-fmt" readonly class="input-field flex-1 min-w-0 px-3 py-2 text-xs font-mono" aria-label="Sing-box subscription link" />
+                <button onclick="copyLink('link-singbox-fmt')" class="btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0" data-i18n="copy">Copy</button>
+                <button onclick="showQRModal(document.getElementById('link-singbox-fmt').value)" class="btn-secondary p-2 shrink-0" aria-label="Show Sing-box QR">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Clash -->
+            <div class="py-3 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="sm:w-36 shrink-0">
+                <div class="text-xs font-semibold" style="color: var(--text-primary);">Clash Meta</div>
+                <div class="text-[11px] font-mono" style="color: var(--text-muted);">?flag=clash</div>
+              </div>
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="text" id="link-clash-fmt" readonly class="input-field flex-1 min-w-0 px-3 py-2 text-xs font-mono" aria-label="Clash subscription link" />
+                <button onclick="copyLink('link-clash-fmt')" class="btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0" data-i18n="copy">Copy</button>
+                <button onclick="showQRModal(document.getElementById('link-clash-fmt').value)" class="btn-secondary p-2 shrink-0" aria-label="Show Clash QR">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- v2rayN JSON -->
+            <div class="py-3 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-3">
+              <div class="sm:w-36 shrink-0">
+                <div class="text-xs font-semibold" style="color: var(--text-primary);">v2rayN JSON</div>
+                <div class="text-[11px] font-mono" style="color: var(--text-muted);">?flag=vjson</div>
+              </div>
+              <div class="flex flex-1 items-center gap-2 min-w-0">
+                <input type="text" id="link-v2rayn-fmt" readonly class="input-field flex-1 min-w-0 px-3 py-2 text-xs font-mono" aria-label="v2rayN JSON subscription link" />
+                <button onclick="copyLink('link-v2rayn-fmt')" class="btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0" data-i18n="copy">Copy</button>
+                <button onclick="showQRModal(document.getElementById('link-v2rayn-fmt').value)" class="btn-secondary p-2 shrink-0" aria-label="Show v2rayN QR">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- One-Click Client Import & Decoded Copy -->
+        <section id="quick-import" data-reveal class="surface-card p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-base font-bold" style="color: var(--text-primary);" data-i18n="oneClickImport">One-Click Client Import</h2>
+              <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="oneClickDesc">Launch directly in supported Android, iOS, macOS, and Windows applications.</p>
+            </div>
+            <button onclick="fetchDecodedRawContent()" class="btn-secondary px-4 py-2 text-xs flex items-center justify-center gap-2 whitespace-nowrap shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span data-i18n="parsedContent">Copy Decoded Configs</span>
+            </button>
+            <input type="text" id="link-raw" value="__SYNC_RAW__" class="hidden" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <a id="v2rayng-link" href="v2rayng://install-sub?url=__SYNC_NORMAL__&name=__USER_NAME__" class="app-btn px-3 py-3 text-xs flex flex-col items-center justify-center gap-1.5 text-center">
+              <span class="font-display font-bold">v2rayNG</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Android</span>
+            </a>
+            <a href="v2rayn://install-sub?url=__SYNC_NORMAL__&name=__USER_NAME__" class="app-btn px-3 py-3 text-xs flex flex-col items-center justify-center gap-1.5 text-center">
+              <span class="font-display font-bold">v2rayN</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">Windows / Linux</span>
+            </a>
+            <a href="shadowrocket://add/sub://__SYNC_NORMAL_BASE64__?title=__USER_NAME__" class="app-btn px-3 py-3 text-xs flex flex-col items-center justify-center gap-1.5 text-center">
+              <span class="font-display font-bold">Shadowrocket</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">iOS</span>
+            </a>
+            <a href="streisand://import/__SYNC_NORMAL__" class="app-btn px-3 py-3 text-xs flex flex-col items-center justify-center gap-1.5 text-center">
+              <span class="font-display font-bold">Streisand</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">iOS / macOS</span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style="border-color: var(--border-hairline); color: var(--text-muted);">
+      <span>Magnus Gateway · Edge Subscription Portal</span>
+      <a href="https://t.me/KhodePICKO" target="_blank" rel="noopener noreferrer" class="font-mono hover:underline" style="color: var(--text-secondary);">
+        support: t.me/KhodePICKO
+      </a>
+    </footer>
+  </main>
+
+  <!-- QR Modal -->
+  <div id="qr-modal" class="fixed inset-0 modal-overlay z-50 hidden items-center justify-center p-4 transition-opacity duration-200 opacity-0" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="surface-card modal-card w-full max-w-sm p-6 relative transition-transform duration-200 scale-95">
+      <button onclick="closeQRModal()" class="absolute top-4 right-4 p-1.5 rounded-lg hover:opacity-70 transition-opacity" style="color: var(--text-secondary);" aria-label="Close modal">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <h3 class="font-display text-base font-bold mb-4 text-center" style="color: var(--text-primary);" id="qr-title">Scan QR Code</h3>
+      <div class="bg-white p-3 rounded-xl mx-auto w-fit mb-4">
+        <img id="qr-img" src="" alt="Subscription QR Code" class="w-48 h-48 sm:w-52 sm:h-52" />
+      </div>
+      <p id="qr-text" class="text-xs text-center font-mono break-all mb-4 px-3 py-2 rounded-lg border" style="color: var(--text-secondary); background-color: var(--bg-subtle); border-color: var(--border-hairline);"></p>
+      <button onclick="closeQRModal()" class="btn-primary w-full py-2.5 text-xs" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-lg border shadow-xl font-semibold text-xs z-50 transition-all duration-200 transform -translate-y-4 opacity-0 pointer-events-none flex items-center gap-2" style="background-color: var(--bg-surface); border-color: var(--border-strong); color: var(--text-primary);">
+    <span>Copied</span>
+  </div>
+
+  <script>
+    const I18N = {
+      en: {
+        navOverview: "Overview",
+        navUniversal: "Universal",
+        navFormats: "Formats",
+        navApps: "Clients",
+        portalKicker: "Magnus Subscription Profile",
+        copyUniversal: "Copy Subscription",
+        totalUsage: "Total Usage",
+        dailyUsage: "Daily Usage",
+        lifetimeQuota: "Cycle",
+        dailyReset: "24h Window",
+        accountDetails: "Connection & Support",
+        userIdLabel: "User ID",
+        expires: "Expires",
+        supportLabel: "Support",
+        supportDesc: "Need assistance or configuration help? Reach out directly via Telegram support.",
+        universalLink: "Universal Auto-Detecting Link",
+        universalDesc: "Automatically detects your client User-Agent and delivers the optimal configuration format.",
+        availableFormats: "Explicit Format Endpoints",
+        formatsDesc: "Request a fixed output structure directly when auto-detection is not used.",
+        oneClickImport: "One-Click Client Import",
+        oneClickDesc: "Launch directly in supported Android, iOS, macOS, and Windows applications.",
+        parsedContent: "Copy Decoded Configs",
+        copy: "Copy",
+        close: "Close",
+        qrTitle: "Scan QR Code",
+        copied: "Copied to clipboard",
+        decodedCopied: "Decoded configs copied to clipboard",
+        decodedError: "Failed to retrieve raw configs",
+        used: "Used",
+        unlimitedPlan: "Unlimited Plan",
+        noDailyLimit: "No Daily Limit",
+        statusActive: "Active",
+        statusPaused: "Paused",
+        statusExpired: "Expired",
+        statusLimit: "Quota Reached",
+        statusDailyLimit: "Daily Limit Reached"
+      },
+      fa: {
+        navOverview: "نمای کلی",
+        navUniversal: "لینک هوشمند",
+        navFormats: "فرمت‌ها",
+        navApps: "کلاینت‌ها",
+        portalKicker: "پروفایل اشتراک ماگنوس",
+        copyUniversal: "کپی لینک اشتراک",
+        totalUsage: "مصرف کل",
+        dailyUsage: "مصرف روزانه",
+        lifetimeQuota: "دوره کل",
+        dailyReset: "بازه ۲۴ ساعته",
+        accountDetails: "مشخصات اتصال و پشتیبانی",
+        userIdLabel: "شناسه کاربری",
+        expires: "تاریخ انقضا",
+        supportLabel: "پشتیبانی",
+        supportDesc: "برای دریافت راهنمایی یا رفع مشکل اتصال می‌توانید با پشتیبانی تلگرام در ارتباط باشید.",
+        universalLink: "لینک هوشمند (تشخیص خودکار کلاینت)",
+        universalDesc: "این آدرس نوع کلاینت شما را به صورت خودکار تشخیص داده و بهترین فرمت را تحویل می‌دهد.",
+        availableFormats: "لینک‌های فرمت اختصاصی",
+        formatsDesc: "در صورت نیاز می‌توانید خروجی هر فرمت را به صورت مستقیم از لینک‌های زیر دریافت کنید.",
+        oneClickImport: "اتصال سریع به برنامه‌ها",
+        oneClickDesc: "افزودن مستقیم اشتراک در اپلیکیشن‌های اندروید، آیفون، ویندوز و مک.",
+        parsedContent: "کپی کانفیگ‌های رمزگشایی‌شده",
+        copy: "کپی",
+        close: "بستن",
+        qrTitle: "اسکن کد QR",
+        copied: "در حافظه کپی شد",
+        decodedCopied: "کانفیگ‌های رمزگشایی‌شده کپی شدند",
+        decodedError: "خطا در دریافت کانفیگ‌ها",
+        used: "مصرف‌شده",
+        unlimitedPlan: "حجم نامحدود",
+        noDailyLimit: "بدون محدودیت روزانه",
+        statusActive: "فعال",
+        statusPaused: "متوقف شده",
+        statusExpired: "منقضی شده",
+        statusLimit: "اتمام حجم",
+        statusDailyLimit: "اتمام حجم روزانه"
+      }
+    };
+
+    let currentLang = 'en';
+    let isDark = true;
+
+    function safeBtoa(str) {
+      try {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+      } catch (e) {
+        return btoa(str);
+      }
+    }
+
+    function safeAtob(str) {
+      try {
+        const binary = atob(str);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      } catch (e) {
+        return atob(str);
+      }
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (isDark) {
+        html.classList.add('dark');
+        if (icon) icon.textContent = '☀️';
+        if (label) label.textContent = currentLang === 'fa' ? 'روشن' : 'Light';
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.textContent = '🌙';
+        if (label) label.textContent = currentLang === 'fa' ? 'تیره' : 'Dark';
+      }
+    }
+
+    function toggleTheme() {
+      isDark = !isDark;
+      try { localStorage.setItem('magnus-sub-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      applyTheme();
+    }
+
+    function applyLang() {
+      const t = I18N[currentLang];
+      document.documentElement.dir = currentLang === 'fa' ? 'rtl' : 'ltr';
+      document.documentElement.lang = currentLang;
+      const langIcon = document.getElementById('lang-icon');
+      const langLabel = document.getElementById('lang-label');
+      if (langIcon) langIcon.textContent = currentLang === 'fa' ? 'FA' : 'EN';
+      if (langLabel) langLabel.textContent = currentLang === 'fa' ? 'English' : 'فارسی';
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (!key) return;
+        if (key === 'used' && el.textContent.includes('%')) {
+          const pct = el.textContent.split('%')[0];
+          el.textContent = pct + '% ' + t.used;
+        } else if (t[key]) {
+          el.textContent = t[key];
+        }
+      });
+
+      const badge = document.getElementById('status-badge');
+      if (badge) {
+        const rawCode = (badge.dataset.status || '__STATUS_CODE__').trim();
+        badge.dataset.status = rawCode;
+        const map = {
+          active: { text: t.statusActive, color: 'var(--emerald-text)' },
+          paused: { text: t.statusPaused, color: 'var(--amber-text)' },
+          expired: { text: t.statusExpired, color: 'var(--crimson-text)' },
+          limit: { text: t.statusLimit, color: 'var(--crimson-text)' },
+          dailyLimit: { text: t.statusDailyLimit, color: 'var(--amber-text)' }
+        };
+        const st = map[rawCode] || map.active;
+        badge.textContent = st.text;
+        badge.style.color = st.color;
+      }
+      applyTheme();
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === 'en' ? 'fa' : 'en';
+      try { localStorage.setItem('magnus-sub-lang', currentLang); } catch (e) {}
+      applyLang();
+    }
+
+    async function copyLink(inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const val = el.value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(val);
+        } else {
+          el.select();
+          document.execCommand('copy');
+        }
+        showToast(I18N[currentLang].copied);
+      } catch (e) {
+        showToast(I18N[currentLang].copied);
+      }
+    }
+
+    function resolveSubscriptionUrl() {
+      let normalLink = '__SYNC_NORMAL__';
+      if (normalLink.includes('__SYNC_NORMAL__')) {
+        const currentUrl = new URL(window.location.href);
+        const subParam = currentUrl.searchParams.get('sub');
+        const pathParts = currentUrl.pathname.split('/').filter(Boolean);
+        if (pathParts.length > 0 && !pathParts[0].endsWith('.html')) {
+          normalLink = currentUrl.origin + '/' + pathParts[0] + (subParam ? '?sub=' + encodeURIComponent(subParam) : '');
+        } else {
+          normalLink = currentUrl.origin + '/sync' + (subParam ? '?sub=' + encodeURIComponent(subParam) : '');
+        }
+      }
+      return normalLink;
+    }
+
+    async function fetchDecodedRawContent() {
+      try {
+        const rawInput = document.getElementById('link-raw');
+        let rawUrl = rawInput ? rawInput.value : '';
+        if (!rawUrl || rawUrl.includes('__SYNC_') || rawUrl.includes('__')) {
+          const normalLink = resolveSubscriptionUrl();
+          rawUrl = normalLink + (normalLink.includes('?') ? '&flag=raw' : '?flag=raw');
+        }
+        const res = await fetch(rawUrl);
+        if (!res.ok) throw new Error('Status ' + res.status);
+        const textVal = await res.text();
+        let decodedText = textVal;
+        if (!textVal.startsWith('vless://') && !textVal.startsWith('trojan://') && !textVal.startsWith('vmess://') && !textVal.startsWith('ss://')) {
+          decodedText = safeAtob(textVal.trim());
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(decodedText);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = decodedText;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+        showToast(I18N[currentLang].decodedCopied);
+      } catch (e) {
+        showToast(I18N[currentLang].decodedError + ': ' + e.message);
+      }
+    }
+
+    function showQRModal(url) {
+      const t = I18N[currentLang];
+      document.getElementById('qr-title').innerText = t.qrTitle;
+      document.getElementById('qr-text').innerText = url;
+      document.getElementById('qr-img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' + encodeURIComponent(url);
+      const modal = document.getElementById('qr-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        modal.style.opacity = '1';
+        modal.querySelector('.modal-card').style.transform = 'scale(1)';
+      });
+    }
+
+    function closeQRModal() {
+      const modal = document.getElementById('qr-modal');
+      modal.style.opacity = '0';
+      modal.querySelector('.modal-card').style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 200);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      const span = t.querySelector('span');
+      if (span) span.textContent = msg;
+      else t.textContent = msg;
+      t.style.opacity = '1';
+      t.style.transform = 'translate(-50%, 0)';
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translate(-50%, -16px)';
+      }, 2400);
+    }
+
+    function setupInputs(normalLink, userName) {
+      document.querySelectorAll('a').forEach(a => {
+        if (a.href.includes('__SYNC_NORMAL_BASE64__')) {
+          a.href = a.href.replace('__SYNC_NORMAL_BASE64__', safeBtoa(normalLink));
+        }
+        if (a.href.includes('__SYNC_NORMAL__')) {
+          a.href = a.href.replace('__SYNC_NORMAL__', encodeURIComponent(normalLink));
+        }
+        if (a.href.includes('__USER_NAME__')) {
+          a.href = a.href.replace('__USER_NAME__', encodeURIComponent(userName));
+        }
+      });
+
+      const v2rayngLink = document.getElementById('v2rayng-link');
+      if (v2rayngLink) {
+        const base64Url = normalLink + (normalLink.includes('?') ? '&flag=base64' : '?flag=base64');
+        v2rayngLink.href = 'v2rayng://install-sub?url=' + encodeURIComponent(base64Url) + '&name=' + encodeURIComponent(userName);
+      }
+
+      const sep = normalLink.includes('?') ? '&' : '?';
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      setVal('link-normal', normalLink);
+      setVal('link-raw-fmt', normalLink + sep + 'flag=raw');
+      setVal('link-base64-fmt', normalLink + sep + 'flag=base64');
+      setVal('link-singbox-fmt', normalLink + sep + 'flag=singbox');
+      setVal('link-clash-fmt', normalLink + sep + 'flag=clash');
+      setVal('link-v2rayn-fmt', normalLink + sep + 'flag=vjson');
+      setVal('link-raw', normalLink + sep + 'flag=raw');
+    }
+
+    async function hydrateFromApi() {
+      if (!document.body.innerHTML.includes('__USER_NAME__') && !document.body.innerHTML.includes('__SYNC_NORMAL__')) {
+        return;
+      }
+      try {
+        const normalLink = resolveSubscriptionUrl();
+        const jsonUrl = normalLink + (normalLink.includes('?') ? '&flag=json' : '?flag=json');
+        const res = await fetch(jsonUrl);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.userName) return;
+        const mainEl = document.querySelector('main');
+        if (mainEl) {
+          mainEl.innerHTML = mainEl.innerHTML
+            .replace(/__USER_NAME__/g, data.userName || 'Default')
+            .replace(/__USER_ID__/g, data.userId || '00000000-0000-0000-0000-000000000000')
+            .replace(/__EXPIRY_DATE__/g, data.expiryDate || 'Unlimited')
+            .replace(/__STATUS_CODE__/g, data.statusCode || 'active')
+            .replace(/__TOTAL_GB__/g, data.totalGb || '0.00')
+            .replace(/__LIMIT_TOTAL_GB__/g, data.limitTotalGb || 'Unlimited')
+            .replace(/__DAILY_GB__/g, data.dailyGb || '0.00')
+            .replace(/__LIMIT_DAILY_GB__/g, data.limitDailyGb || 'Unlimited')
+            .replace(/__SYNC_NORMAL_BASE64__/g, data.syncNormalBase64 || safeBtoa(normalLink))
+            .replace(/__SYNC_NORMAL__/g, data.syncNormal || normalLink)
+            .replace(/__SYNC_RAW__/g, data.syncRaw || (normalLink + '&flag=raw'));
+        }
+        applyLang();
+        setupInputs(data.syncNormal || normalLink, data.userName || 'Default');
+      } catch (e) {}
+    }
+
+    function initSmoothScrollEffects() {
+      const progress = document.getElementById('scroll-progress');
+      const onScroll = () => {
+        if (!progress) return;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progress.style.transform = 'scaleX(' + ratio + ')';
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      const revealEls = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry, idx) => {
+            if (entry.isIntersecting) {
+              entry.target.style.transitionDelay = Math.min(idx * 55, 220) + 'ms';
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        revealEls.forEach(el => io.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('is-visible'));
+      }
+    }
+
+    fetch('https://api.ipify.org?format=json')
+      .then(r => r.json())
+      .then(data => {
+        const ipEl = document.getElementById('client-ip');
+        if (ipEl) ipEl.textContent = data.ip;
+      })
+      .catch(() => {
+        const ipEl = document.getElementById('client-ip');
+        if (ipEl) ipEl.textContent = 'Unknown';
+      });
+
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem('magnus-sub-theme');
+        if (savedTheme) isDark = savedTheme === 'dark';
+      } catch (e) {}
+      try {
+        const savedLang = localStorage.getItem('magnus-sub-lang');
+        if (savedLang && I18N[savedLang]) currentLang = savedLang;
+      } catch (e) {}
+      applyTheme();
+      applyLang();
+      initSmoothScrollEffects();
+      const normalLink = resolveSubscriptionUrl();
+      setupInputs(normalLink, '__USER_NAME__');
+      hydrateFromApi();
+    })();
+  </script>
+</body>
+</html>
