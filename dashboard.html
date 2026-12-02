@@ -61,60 +61,61 @@
   <style>
     :root {
       --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-      --color-primary: #2563EB;
-      --color-primary-hover: #1D4ED8;
-      --color-secondary: #0EA5E9;
-      --color-success: #059669;
-      --color-warning: #D97706;
-      --color-danger: #DC2626;
-      --color-bg: #F7F8FA;
+      --color-primary: #0F766E;
+      --color-primary-hover: #0D5E58;
+      --color-secondary: #10B981;
+      --color-success: #047857;
+      --color-warning: #B45309;
+      --color-danger: #B91C1C;
+      --color-bg: #F2F1EC;
       --color-surface: #FFFFFF;
-      --color-bg-alt: #EFF2F6;
-      --color-border: rgba(15, 23, 42, 0.09);
-      --color-text: #0F172A;
-      --color-text-muted: #64748B;
-      --slate-50: #F7F8FA;
-      --slate-100: #EFF2F6;
-      --slate-200: #E2E8F0;
-      --slate-300: #CBD5E1;
-      --slate-400: #64748B;
-      --slate-500: #475569;
-      --slate-600: #334155;
-      --slate-700: #1E293B;
-      --slate-800: #0F172A;
-      --slate-900: #0B0E14;
-      --slate-950: #05070B;
+      --color-bg-alt: #E7E5DD;
+      --color-border: rgba(17, 24, 21, 0.10);
+      --color-text: #111815;
+      --color-text-muted: #5C6B64;
+      --slate-50: #F2F1EC;
+      --slate-100: #E7E5DD;
+      --slate-200: #D5D2C7;
+      --slate-300: #B9B5A8;
+      --slate-400: #5C6B64;
+      --slate-500: #43504A;
+      --slate-600: #2E3934;
+      --slate-700: #1D2521;
+      --slate-800: #111815;
+      --slate-900: #090C10;
+      --slate-950: #050709;
     }
 
     html.dark {
-      --color-primary: #3B82F6;
-      --color-primary-hover: #60A5FA;
-      --color-secondary: #38BDF8;
+      --color-primary: #14B8A6;
+      --color-primary-hover: #2DD4BF;
+      --color-secondary: #10B981;
       --color-success: #34D399;
       --color-warning: #FBBF24;
       --color-danger: #F87171;
-      --color-bg: #0B0E14;
-      --color-surface: #121721;
-      --color-bg-alt: #18202E;
-      --color-border: rgba(255, 255, 255, 0.08);
-      --color-text: #F1F5F9;
-      --color-text-muted: #94A3B8;
-      --slate-50: #0B0E14;
-      --slate-100: #18202E;
-      --slate-200: rgba(255, 255, 255, 0.09);
-      --slate-300: #E2E8F0;
-      --slate-400: #94A3B8;
-      --slate-500: #64748B;
-      --slate-600: #94A3B8;
-      --slate-700: #CBD5E1;
-      --slate-800: #121721;
-      --slate-900: #0B0E14;
-      --slate-950: #06080C;
+      --color-bg: #070A0D;
+      --color-surface: #0E141A;
+      --color-bg-alt: #151E27;
+      --color-border: rgba(235, 244, 240, 0.08);
+      --color-text: #EDF3F0;
+      --color-text-muted: #8FA39B;
+      --slate-50: #070A0D;
+      --slate-100: #151E27;
+      --slate-200: rgba(235, 244, 240, 0.10);
+      --slate-300: #DDE6E2;
+      --slate-400: #8FA39B;
+      --slate-500: #667870;
+      --slate-600: #98A9A2;
+      --slate-700: #C8D6D0;
+      --slate-800: #0E141A;
+      --slate-900: #070A0D;
+      --slate-950: #040608;
     }
 
     html[data-theme="ocean"] {
       --color-primary: #0284C7;
       --color-primary-hover: #0369A1;
+      --color-secondary: #06B6D4;
       --color-bg: #F0F9FF;
       --color-surface: #FFFFFF;
       --color-bg-alt: #E0F2FE;
@@ -125,6 +126,7 @@
     html[data-theme="ocean"].dark {
       --color-primary: #38BDF8;
       --color-primary-hover: #0EA5E9;
+      --color-secondary: #22D3EE;
       --color-bg: #041522;
       --color-surface: #082338;
       --color-bg-alt: #0C314D;
@@ -199,7 +201,7 @@
       background: var(--color-bg);
       color: var(--color-text);
       font-family: 'Plus Jakarta Sans', 'Vazirmatn', sans-serif;
-      transition: background-color 240ms var(--ease-out-expo), color 240ms var(--ease-out-expo);
+      transition: background-color 260ms var(--ease-out-expo), color 260ms var(--ease-out-expo);
     }
 
     h1, h2, h3, h4, h5, #view-title, .font-display {
@@ -218,20 +220,24 @@
     }
 
     .dither-bg, .dither-dense {
-      background-image: none !important;
+      background-image: radial-gradient(color-mix(in srgb, var(--color-primary) 10%, transparent) 1px, transparent 1px) !important;
+      background-size: 24px 24px !important;
     }
 
-    .rounded-3xl { border-radius: 14px !important; }
-    .rounded-2xl { border-radius: 12px !important; }
+    .rounded-3xl { border-radius: 16px !important; }
+    .rounded-2xl { border-radius: 14px !important; }
     .rounded-xl { border-radius: 10px !important; }
     .rounded-lg, .rounded { border-radius: 8px !important; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     input[type="text"]:not(.login-input), input[type="password"]:not(.login-input), input[type="number"]:not(.login-input), select, textarea {
       background-color: var(--slate-100) !important;
       color: var(--color-text) !important;
       border-color: var(--color-border) !important;
       transition: border-color 160ms ease, box-shadow 160ms ease !important;
-      border-radius: 8px !important;
+      border-radius: 10px !important;
     }
 
     input[type="text"]:not(.login-input):focus, input[type="password"]:not(.login-input):focus, input[type="number"]:not(.login-input):focus, select:focus, textarea:focus {
@@ -258,7 +264,7 @@
       background-color: var(--color-bg-alt) !important;
       border-color: var(--color-border) !important;
       color: var(--color-text) !important;
-      border-radius: 8px !important;
+      border-radius: 10px !important;
     }
 
     .login-input:focus {
@@ -267,31 +273,40 @@
     }
 
     .nav-item {
-      border-radius: 8px !important;
+      border-radius: 10px !important;
       transition: background-color 160ms var(--ease-out-expo), color 160ms var(--ease-out-expo), transform 140ms var(--ease-out-expo);
     }
 
     .nav-item.active {
-      background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+      background: color-mix(in srgb, var(--color-primary) 14%, transparent);
       color: var(--color-primary) !important;
-      border-inline-start: none !important;
+      border-inline-start: 2px solid var(--color-primary) !important;
     }
 
     .mobile-bottom-nav {
-      background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
-      backdrop-filter: blur(12px);
+      background-color: color-mix(in srgb, var(--color-surface) 94%, transparent);
+      backdrop-filter: blur(14px);
       border-top: 1px solid var(--color-border);
     }
 
+    .mobile-nav-item {
+      border-radius: 10px;
+      transition: background-color 180ms var(--ease-out-expo), color 180ms var(--ease-out-expo), transform 140ms var(--ease-out-expo);
+    }
+
     .mobile-nav-item.active {
+      background: color-mix(in srgb, var(--color-primary) 14%, transparent);
       color: var(--color-primary) !important;
     }
 
     .native-press {
-      transition: transform 160ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+      transition: transform 180ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease;
+    }
+    .native-press:hover {
+      border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-border));
     }
     .native-press:active {
-      transform: scale(0.985);
+      transform: scale(0.982);
     }
 
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
@@ -300,31 +315,31 @@
     }
 
     @keyframes magnusTabIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(14px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .fade-in, .animate-fade-in {
-      animation: magnusTabIn 340ms var(--ease-out-expo) both;
+      animation: magnusTabIn 380ms var(--ease-out-expo) both;
     }
 
     .magnus-reveal {
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 480ms var(--ease-out-expo), transform 480ms var(--ease-out-expo);
+      transform: translateY(16px) scale(0.99);
+      transition: opacity 520ms var(--ease-out-expo), transform 520ms var(--ease-out-expo);
       will-change: transform, opacity;
     }
     .magnus-reveal.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     #magnus-scroll-line {
       height: 2px;
-      background: var(--color-primary);
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
       transform-origin: left center;
       transform: scaleX(0);
-      transition: transform 80ms linear;
+      transition: transform 90ms linear;
       pointer-events: none;
     }
 
@@ -357,45 +372,40 @@
           </button>
       </div>
 
-      <!-- LOGIN SCREEN WITH DITHERED RETRO-MODERN AESTHETIC -->
+      <!-- LOGIN SCREEN -->
       <div id="login-box" class="absolute inset-0 flex items-center justify-center p-4 z-40 overflow-hidden dither-bg" style="background-color: var(--color-bg);">
-          <div class="relative w-full max-w-sm">
-              
-              <div class="text-center mb-6">
-                  <div class="relative inline-flex items-center justify-center mb-4">
-                      <div class="lock-pulse relative w-16 h-16 rounded-[8px] flex items-center justify-center" style="background: var(--color-surface); border: 2px solid var(--color-primary); box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);">
-                          <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
-                      </div>
-                  </div>
-                  <h2 class="text-2xl font-display font-bold" style="color: var(--color-text);" data-i18n="title">Magnus Gateway</h2>
-                  <p class="text-xs mt-1 font-mono" style="color: var(--color-text-muted);">Cloudflare Tunnel & Gateway Management</p>
-              </div>
-              <div class="rounded-[8px] p-px" style="background: var(--color-border); box-shadow: 0 8px 30px rgba(0,0,0,0.15);">
-                  <div class="rounded-[8px] p-6 sm:p-7" style="background: var(--color-surface); border: 1px solid var(--color-border);">
-                      <div class="flex items-center gap-2 mb-5 pb-4" style="border-bottom: 1px solid var(--color-border);">
-                          <span class="w-2 h-2 rounded-[2px] flex-shrink-0" style="background:#16A34A;box-shadow:0 0 6px #16A34A;"></span>
-                          <span class="text-xs text-green-600 dark:text-green-400 font-semibold" data-i18n="system_online">System online</span>
-                          <span class="flex-1"></span>
-                          <span class="text-[11px] font-mono" style="color: var(--color-text-muted);">TLS Encrypted</span>
-                      </div>
-                      __HAS_DB_WARNING__
-                      <div class="mb-4">
-                          <label class="block text-xs font-semibold mb-2" style="color: var(--color-text-muted);" data-i18n="login_password">Password</label>
-                          <div class="relative">
-                              <div class="absolute inset-y-0 start-0 flex items-center ps-3 text-primary">
-                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
-                              </div>
-                              <input type="password" id="pwd" data-i18n="pass_ph" placeholder="Enter your password" class="login-input w-full ps-10 pe-10 py-2.5 text-xs rounded-[4px] outline-none transition-all font-mono">
-                              <button type="button" onclick="const n=document.getElementById('pwd');n.type=n.type==='password'?'text':'password'" class="eye-btn absolute inset-y-0 end-0 flex items-center px-3 transition-colors" style="color: var(--color-primary); opacity: 0.7;" aria-label="Toggle password visibility">
-                                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                              </button>
+          <div class="relative w-full max-w-md rounded-2xl overflow-hidden shadow-2xl" style="background: var(--color-surface); border: 1px solid var(--color-border);">
+              <div class="h-1.5 w-full" style="background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));"></div>
+              <div class="p-7 sm:p-8">
+                  <div class="flex items-center justify-between mb-6 pb-5" style="border-bottom: 1px solid var(--color-border);">
+                      <div class="flex items-center gap-3">
+                          <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--color-primary) 14%, transparent); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);">
+                              <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none"><path d="M7 20V8L14 14.5L21 8V20" stroke="var(--color-primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          </div>
+                          <div>
+                              <h2 class="text-xl font-display font-bold leading-tight" style="color: var(--color-text);" data-i18n="title">Magnus Gateway</h2>
+                              <p class="text-[11px] font-mono mt-0.5" style="color: var(--color-text-muted);">Cloudflare Edge Console</p>
                           </div>
                       </div>
-                      <p id="err-msg" class="hidden text-xs mb-3 flex items-center gap-1.5 px-3 py-2 rounded-[4px]" style="background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);color:#DC2626;"><span>⚠️</span><span data-i18n="err_pass">Wrong password, please try again.</span></p>
-                      <button onclick="doLogin()" class="login-btn w-full py-2.5 rounded-[4px] font-display font-bold text-xs relative overflow-hidden transition-all bg-primary hover:bg-blue-600 text-white shadow-sm" data-i18n="login_btn">
-                          Sign In
-                      </button>
+                      <span class="text-[11px] font-mono font-semibold" style="color: var(--color-primary);" data-i18n="system_online">Online · TLS</span>
                   </div>
+                  __HAS_DB_WARNING__
+                  <div class="mb-5">
+                      <label class="block text-xs font-semibold mb-2" style="color: var(--color-text-muted);" data-i18n="login_password">Password</label>
+                      <div class="relative">
+                          <div class="absolute inset-y-0 start-0 flex items-center ps-3.5 text-primary">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                          </div>
+                          <input type="password" id="pwd" data-i18n="pass_ph" placeholder="Enter your password" class="login-input w-full ps-10 pe-10 py-3 text-xs rounded-xl outline-none transition-all font-mono">
+                          <button type="button" onclick="const n=document.getElementById('pwd');n.type=n.type==='password'?'text':'password'" class="eye-btn absolute inset-y-0 end-0 flex items-center px-3 transition-colors" style="color: var(--color-primary); opacity: 0.75;" aria-label="Toggle password visibility">
+                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                          </button>
+                      </div>
+                  </div>
+                  <p id="err-msg" class="hidden text-xs mb-3 flex items-center gap-1.5 px-3 py-2 rounded-lg" style="background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);color:#DC2626;"><span>⚠️</span><span data-i18n="err_pass">Wrong password, please try again.</span></p>
+                  <button onclick="doLogin()" class="login-btn native-press w-full py-3 rounded-xl font-display font-bold text-xs text-white shadow-sm" style="background: var(--color-primary);" data-i18n="login_btn">
+                      Sign In
+                  </button>
               </div>
           </div>
       </div>
@@ -404,12 +414,12 @@
       <div id="dash-box" class="hidden w-full h-full flex-col md:flex-row relative dash-box-native" style="padding-top: env(safe-area-inset-top, 0px);">
 
           <!-- SIDEBAR (Desktop) -->
-          <aside class="hidden md:flex w-64 bg-[var(--color-surface)]  border-e border-slate-200 dark:border-darkborder flex-col z-20 shrink-0">
+          <aside class="hidden md:flex w-64 bg-[var(--color-surface)] border-e border-slate-200 dark:border-darkborder flex-col z-20 shrink-0">
               <div class="flex items-center p-6 border-b border-slate-100 dark:border-darkborder/50">
-                  <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 text-primary flex items-center justify-center me-3 shrink-0"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg></div>
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center me-3 shrink-0" style="background: color-mix(in srgb, var(--color-primary) 14%, transparent); border: 1px solid color-mix(in srgb, var(--color-primary) 28%, transparent);"><svg class="w-5 h-5" viewBox="0 0 28 28" fill="none"><path d="M7 20V8L14 14.5L21 8V20" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                   <div class="flex flex-col">
-                      <h1 class="font-black text-xl leading-none" data-i18n="title">Magnus</h1>
-                      <span id="app-version" class="text-[10px] font-mono text-slate-400 mt-1 font-semibold">v__CURRENT_VERSION__</span>
+                      <h1 class="font-display font-extrabold text-xl leading-none" data-i18n="title">Magnus</h1>
+                      <span id="app-version" class="text-[11px] font-mono mt-1 font-semibold" style="color: var(--color-primary);">v__CURRENT_VERSION__</span>
                   </div>
               </div>
               <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
@@ -517,114 +527,109 @@
                           </div>
                       </div>
 
-                      <!-- OVERVIEW / DASHBOARD VIEW -->
-                      <div id="view-overview" class="space-y-3 md:space-y-6 block">
-                          <!-- User Summary Cards -->
-                          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 md:gap-4">
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-4 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center justify-between mb-1 md:mb-2">
-                                      <span class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="ov_total_users">Total Users</span>
-                                      <div class="p-1.5 md:p-2 bg-primary/10 text-primary rounded-md md:rounded-lg"><svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656-.126-1.283-.356-1.857M12 4.354a4 4 0 110 5.292"></path></svg></div>
+                      <!-- OVERVIEW / DASHBOARD VIEW (Magnus Telemetry Architecture) -->
+                      <div id="view-overview" class="space-y-4 md:space-y-6 block">
+                          <!-- Unified User Quota Ledger Strip -->
+                          <div class="magnus-reveal bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
+                              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--color-border)]">
+                                  <div class="p-4 flex flex-col justify-between gap-2">
+                                      <span class="text-[11px] font-semibold text-slate-400" data-i18n="ov_total_users">Total Users</span>
+                                      <p id="ov-total-users" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-[var(--color-text)]">-</p>
                                   </div>
-                                  <p id="ov-total-users" class="text-xl md:text-2xl font-black text-slate-800 dark:text-white">-</p>
-                              </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-4 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center justify-between mb-1 md:mb-2">
-                                      <span class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="ov_active_users">Active</span>
-                                      <div class="p-1.5 md:p-2 bg-emerald-500/10 text-emerald-500 rounded-md md:rounded-lg"><svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                                  <div class="p-4 flex flex-col justify-between gap-2">
+                                      <span class="text-[11px] font-semibold text-emerald-500" data-i18n="ov_active_users">Active</span>
+                                      <p id="ov-active-users" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-emerald-500">-</p>
                                   </div>
-                                  <p id="ov-active-users" class="text-xl md:text-2xl font-black text-emerald-600 dark:text-emerald-400">-</p>
-                              </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-4 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center justify-between mb-1 md:mb-2">
-                                      <span class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="ov_paused_users">Paused</span>
-                                      <div class="p-1.5 md:p-2 bg-amber-500/10 text-amber-500 rounded-md md:rounded-lg"><svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                                  <div class="p-4 flex flex-col justify-between gap-2">
+                                      <span class="text-[11px] font-semibold text-amber-500" data-i18n="ov_paused_users">Paused</span>
+                                      <p id="ov-paused-users" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-amber-500">-</p>
                                   </div>
-                                  <p id="ov-paused-users" class="text-xl md:text-2xl font-black text-amber-600 dark:text-amber-400">-</p>
-                              </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-4 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center justify-between mb-1 md:mb-2">
-                                      <span class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="ov_auto_disabled">Auto-Disabled</span>
-                                      <div class="p-1.5 md:p-2 bg-red-500/10 text-red-500 rounded-md md:rounded-lg"><svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path></svg></div>
+                                  <div class="p-4 flex flex-col justify-between gap-2">
+                                      <span class="text-[11px] font-semibold text-red-500" data-i18n="ov_auto_disabled">Auto-Disabled</span>
+                                      <p id="ov-auto-disabled" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-red-500">-</p>
                                   </div>
-                                  <p id="ov-auto-disabled" class="text-xl md:text-2xl font-black text-red-600 dark:text-red-400">-</p>
-                              </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-4 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center justify-between mb-1 md:mb-2">
-                                      <span class="text-[9px] md:text-[10px] font-bold text-slate-400 uppercase tracking-wider" data-i18n="ov_expired_users">Expired</span>
-                                      <div class="p-1.5 md:p-2 bg-slate-500/10 text-slate-500 rounded-md md:rounded-lg"><svg class="w-3.5 h-3.5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg></div>
+                                  <div class="col-span-2 sm:col-span-1 p-4 flex flex-col justify-between gap-2">
+                                      <span class="text-[11px] font-semibold text-slate-400" data-i18n="ov_expired_users">Expired</span>
+                                      <p id="ov-expired-users" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-slate-400">-</p>
                                   </div>
-                                  <p id="ov-expired-users" class="text-xl md:text-2xl font-black text-slate-600 dark:text-slate-400">-</p>
                               </div>
                           </div>
 
-                          <!-- Traffic & System Cards -->
-                          <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-4">
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-5 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                                      <div class="p-1.5 md:p-2.5 bg-violet-500/10 text-violet-500 rounded-lg md:rounded-xl"><svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg></div>
-                                       <span class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider" data-i18n="ov_total_traffic">Total Traffic</span>
+                          <!-- Asymmetric Bandwidth & System Split Bento -->
+                          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                              <!-- Wide Bandwidth Telemetry Panel -->
+                              <div class="magnus-reveal lg:col-span-8 bg-[var(--color-surface)] rounded-2xl p-5 border border-[var(--color-border)] flex flex-col justify-between gap-5">
+                                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-[var(--color-border)]">
+                                      <div class="space-y-2 sm:pe-4">
+                                          <div class="flex items-center justify-between">
+                                              <span class="text-xs font-bold text-slate-400" data-i18n="ov_total_traffic">Total Traffic</span>
+                                              <span class="text-[11px] font-mono text-primary"><span id="ov-total-reqs">-</span> <span data-i18n="ov_requests">requests</span></span>
+                                          </div>
+                                          <p id="ov-total-traffic" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-[var(--color-text)]">- GB</p>
+                                          <div class="h-1.5 w-full rounded-full overflow-hidden" style="background: var(--color-bg-alt);">
+                                              <div class="h-full w-2/3 rounded-full" style="background: var(--color-primary);"></div>
+                                          </div>
+                                      </div>
+                                      <div class="space-y-2 pt-4 sm:pt-0 sm:ps-5">
+                                          <div class="flex items-center justify-between">
+                                              <span class="text-xs font-bold text-slate-400" data-i18n="ov_today_traffic">Today's Traffic</span>
+                                              <span class="text-[11px] font-mono text-emerald-500"><span id="ov-today-reqs">-</span> <span data-i18n="ov_requests">requests</span></span>
+                                          </div>
+                                          <p id="ov-today-traffic" class="text-2xl md:text-3xl font-black font-mono tabular-nums text-[var(--color-text)]">- GB</p>
+                                          <div class="h-1.5 w-full rounded-full overflow-hidden" style="background: var(--color-bg-alt);">
+                                              <div class="h-full w-1/2 rounded-full" style="background: var(--color-secondary);"></div>
+                                          </div>
+                                      </div>
                                   </div>
-                                   <p id="ov-total-traffic" class="text-base md:text-xl font-black text-slate-800 dark:text-white">- GB</p>
-                                  <p class="text-[9px] md:text-[10px] text-slate-400 mt-0.5 md:mt-1"><span id="ov-total-reqs">-</span> <span data-i18n="ov_requests">requests</span></p>
                               </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-5 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                                      <div class="p-1.5 md:p-2.5 bg-cyan-500/10 text-cyan-500 rounded-lg md:rounded-xl"><svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg></div>
-                                       <span class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider" data-i18n="ov_today_traffic">Today's Traffic</span>
+
+                              <!-- Engine & Active Connections Readout -->
+                              <div class="magnus-reveal lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
+                                  <div class="native-press bg-[var(--color-surface)] rounded-2xl p-4 border border-[var(--color-border)] flex items-center justify-between">
+                                      <div>
+                                          <span class="text-[11px] font-bold text-slate-400" data-i18n="ov_active_conns">Active Connections</span>
+                                          <p id="ov-active-conns" class="text-xl md:text-2xl font-black font-mono tabular-nums text-[var(--color-text)] mt-1">-</p>
+                                      </div>
+                                      <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg" style="background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-primary);">LIVE</span>
                                   </div>
-                                  <p id="ov-today-traffic" class="text-base md:text-xl font-black text-slate-800 dark:text-white">- GB</p>
-                                  <p class="text-[9px] md:text-[10px] text-slate-400 mt-0.5 md:mt-1"><span id="ov-today-reqs">-</span> <span data-i18n="ov_requests">requests</span></p>
-                              </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-5 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                                      <div class="p-1.5 md:p-2.5 bg-blue-500/10 text-blue-500 rounded-lg md:rounded-xl"><svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M13 12a1 1 0 11-2 0 1 1 0 012 0z"></path></svg></div>
-                                       <span class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider" data-i18n="ov_active_conns">Active Connections</span>
+                                  <div class="native-press bg-[var(--color-surface)] rounded-2xl p-4 border border-[var(--color-border)] flex items-center justify-between">
+                                      <div>
+                                          <span class="text-[11px] font-bold text-slate-400" data-i18n="ov_system">System</span>
+                                          <p id="ov-version" class="text-xl md:text-2xl font-black font-mono tabular-nums text-[var(--color-text)] mt-1">-</p>
+                                      </div>
+                                      <span class="text-xs font-mono font-bold text-emerald-500">MAGNUS</span>
                                   </div>
-                                  <p id="ov-active-conns" class="text-base md:text-xl font-black text-slate-800 dark:text-white">-</p>
-                              </div>
-                              <div class="native-press bg-[var(--color-surface)]  rounded-xl md:rounded-2xl p-3 md:p-5 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center gap-2 md:gap-3 mb-2 md:mb-3">
-                                      <div class="p-1.5 md:p-2.5 bg-indigo-500/10 text-indigo-500 rounded-lg md:rounded-xl"><svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></div>
-                                       <span class="text-[10px] md:text-xs font-bold text-slate-500 uppercase tracking-wider" data-i18n="ov_system">System</span>
-                                  </div>
-                                  <p id="ov-version" class="text-base md:text-xl font-black text-slate-800 dark:text-white">-</p>
                               </div>
                           </div>
 
-                          <!-- Recent Activity & Quick Actions Row -->
-                          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-4">
-                              <!-- Recent Activity -->
-                              <div class="lg:col-span-2 bg-[var(--color-surface)]  rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <div class="flex items-center justify-between mb-3 md:mb-4">
-                                      <h3 class="text-xs md:text-sm uppercase font-bold text-slate-500 tracking-wider" data-i18n="ov_recent_activity">Recent Activity</h3>
-                                      <button onclick="switchTab('logs')" class="text-[11px] md:text-xs text-primary hover:text-primary/80 font-bold transition-colors" data-i18n="ov_view_all">View All →</button>
-                                  </div>
-                                  <div id="ov-activity-list" class="space-y-1.5 md:space-y-2.5">
-                                      <p class="text-sm text-slate-400 text-center py-6" data-i18n="ov_loading">Loading...</p>
-                                  </div>
+                          <!-- Command Ribbon (Quick Actions) -->
+                          <div class="magnus-reveal grid grid-cols-2 lg:grid-cols-4 gap-3">
+                              <button onclick="openAddUserPage()" class="native-press flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs md:text-sm text-white transition-colors" style="background: var(--color-primary);">
+                                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                                  <span class="whitespace-nowrap" data-i18n="ov_add_user">Add User</span>
+                              </button>
+                              <button onclick="switchTab('users')" class="native-press flex items-center justify-center gap-2 px-4 py-3 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] rounded-xl font-bold text-xs md:text-sm transition-colors">
+                                  <svg class="w-4 h-4 shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"></path></svg>
+                                  <span class="whitespace-nowrap" data-i18n="ov_manage_users">Manage Users</span>
+                              </button>
+                              <button onclick="exportConfig()" class="native-press flex items-center justify-center gap-2 px-4 py-3 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] rounded-xl font-bold text-xs md:text-sm transition-colors">
+                                  <svg class="w-4 h-4 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                  <span class="whitespace-nowrap" data-i18n="ov_backup_config">Backup Config</span>
+                              </button>
+                              <button onclick="loadDashboard()" class="native-press flex items-center justify-center gap-2 px-4 py-3 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] rounded-xl font-bold text-xs md:text-sm transition-colors">
+                                  <svg class="w-4 h-4 shrink-0 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                  <span class="whitespace-nowrap" data-i18n="ov_refresh">Refresh Statistics</span>
+                              </button>
+                          </div>
+
+                          <!-- Activity Ledger -->
+                          <div class="magnus-reveal bg-[var(--color-surface)] rounded-2xl p-5 border border-[var(--color-border)]">
+                              <div class="flex items-center justify-between mb-4 pb-3 border-b border-[var(--color-border)]">
+                                  <h3 class="text-xs md:text-sm font-bold text-slate-400" data-i18n="ov_recent_activity">Recent Activity</h3>
+                                  <button onclick="switchTab('logs')" class="text-xs text-primary hover:opacity-80 font-bold transition-opacity" data-i18n="ov_view_all">View All →</button>
                               </div>
-                              <!-- Quick Actions -->
-                              <div class="bg-[var(--color-surface)]  rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm border border-slate-200 dark:border-darkborder">
-                                  <h3 class="text-xs md:text-sm uppercase font-bold text-slate-500 tracking-wider mb-3 md:mb-4" data-i18n="ov_quick_actions">Quick Actions</h3>
-                                  <div class="grid grid-cols-2 gap-2 md:grid-cols-1 md:gap-3">
-                                       <button onclick="openAddUserPage()" class="native-press flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 py-2.5 md:px-4 md:py-3 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg md:rounded-xl font-bold text-xs md:text-sm transition-colors">
-                                           <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                                           <span data-i18n="ov_add_user">Add User</span>
-                                       </button>
-                                       <button onclick="switchTab('users')" class="native-press flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 py-2.5 md:px-4 md:py-3 bg-violet-500/10 hover:bg-violet-500/20 text-violet-600 dark:text-violet-400 rounded-lg md:rounded-xl font-bold text-xs md:text-sm transition-colors">
-                                           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                           <span data-i18n="ov_manage_users">Manage Users</span>
-                                      </button>
-                                       <button onclick="exportConfig()" class="native-press flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 py-2.5 md:px-4 md:py-3 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-lg md:rounded-xl font-bold text-xs md:text-sm transition-colors">
-                                           <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                           <span data-i18n="ov_backup_config">Backup Config</span>
-                                       </button>
-                                       <button onclick="loadDashboard()" class="native-press flex items-center justify-center md:justify-start gap-2 md:gap-3 px-3 py-2.5 md:px-4 md:py-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 rounded-lg md:rounded-xl font-bold text-xs md:text-sm transition-colors">
-                                           <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                           <span data-i18n="ov_refresh">Refresh Statistics</span>
-                                      </button>
-                                  </div>
+                              <div id="ov-activity-list" class="space-y-2">
+                                  <p class="text-sm text-slate-400 text-center py-6" data-i18n="ov_loading">Loading...</p>
                               </div>
                           </div>
                       </div>
@@ -1948,46 +1953,46 @@ proxyip.cmliussss.net" class="w-full px-4 py-3 rounded-xl border border-slate-20
                   </div>
               </div>
 
-              <!-- Save Bar (Docked to bottom of main content) -->
-              <div class="shrink-0 bg-[var(--color-surface)]  border-t border-slate-200 dark:border-darkborder p-4 flex justify-between md:justify-end items-center z-20 mobile-save-bar">
-                  <span id="save-status" class="text-sm font-bold text-slate-500 md:me-4"></span>
-                  <button onclick="doSave()" class="native-press px-8 py-3 bg-primary text-white font-bold rounded-xl shadow-lg hover:opacity-90 transition-opacity" data-i18n="save_btn">Save Config</button>
+              <!-- Save Bar (Slim Docked Toolbar) -->
+              <div class="shrink-0 bg-[var(--color-surface)] border-t border-[var(--color-border)] px-4 py-2.5 flex justify-between md:justify-end items-center z-20 mobile-save-bar">
+                  <span id="save-status" class="text-xs font-bold text-slate-400 md:me-4"></span>
+                  <button onclick="doSave()" class="native-press px-6 py-2.5 text-white font-bold rounded-xl text-xs md:text-sm transition-opacity hover:opacity-90" style="background: var(--color-primary);" data-i18n="save_btn">Save Config</button>
               </div>
           </main>
 
-          <!-- BOTTOM NAV (Mobile) -->
-          <nav class="md:hidden w-full mobile-bottom-nav flex justify-around items-center z-30 shrink-0" style="height:calc(4rem + env(safe-area-inset-bottom, 0px));padding-bottom:env(safe-area-inset-bottom, 0px);">
-              <button onclick="switchTab('overview')" id="mob-tab-overview" class="mobile-tab-item mobile-nav-item active flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_overview">Dashboard</span>
+          <!-- BOTTOM HORIZONTAL SNAP DOCK (Mobile) -->
+          <nav class="md:hidden w-full mobile-bottom-nav flex items-center gap-1.5 px-2.5 overflow-x-auto no-scrollbar z-30 shrink-0" style="height:calc(3.6rem + env(safe-area-inset-bottom, 0px));padding-bottom:env(safe-area-inset-bottom, 0px);">
+              <button onclick="switchTab('overview')" id="mob-tab-overview" class="mobile-tab-item mobile-nav-item active flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_overview">Dashboard</span>
               </button>
-              <button onclick="switchTab('info')" id="mob-tab-info" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_info">Endpoints</span>
+              <button onclick="switchTab('info')" id="mob-tab-info" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_info">Endpoints</span>
               </button>
-              <button onclick="switchTab('network')" id="mob-tab-network" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_status">Metrics</span>
+              <button onclick="switchTab('network')" id="mob-tab-network" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_status">Metrics</span>
               </button>
-              <button onclick="switchTab('settings')" id="mob-tab-settings" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_settings">System</span>
+              <button onclick="switchTab('settings')" id="mob-tab-settings" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_settings">System</span>
               </button>
-              <button onclick="switchTab('advanced')" id="mob-tab-advanced" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_adv">Advanced</span>
+              <button onclick="switchTab('advanced')" id="mob-tab-advanced" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_adv">Advanced</span>
               </button>
-              <button onclick="switchTab('logs')" id="mob-tab-logs" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_logs">Logs</span>
+              <button onclick="switchTab('logs')" id="mob-tab-logs" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_logs">Logs</span>
               </button>
-              <button onclick="switchTab('users')" id="mob-tab-users" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_users">Clients</span>
+              <button onclick="switchTab('users')" id="mob-tab-users" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_users">Clients</span>
               </button>
-              <button onclick="switchTab('help')" id="mob-tab-help" class="mobile-tab-item mobile-nav-item flex flex-col items-center justify-center w-full h-full text-slate-400">
-                  <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                  <span class="text-[10px] font-bold" data-i18n="tab_help">Help</span>
+              <button onclick="switchTab('help')" id="mob-tab-help" class="mobile-tab-item mobile-nav-item flex items-center gap-1.5 px-3 py-2 shrink-0 whitespace-nowrap text-slate-400">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                  <span class="text-xs font-bold" data-i18n="tab_help">Help</span>
               </button>
           </nav>
       </div>
@@ -2810,7 +2815,7 @@ proxyip.cmliussss.net" class="w-full px-4 py-3 rounded-xl border border-slate-20
           }
           applyLang();
 
-          if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          if (localStorage.getItem('theme') !== 'light') {
               document.documentElement.classList.add('dark');
           } else {
               document.documentElement.classList.remove('dark');
@@ -5183,36 +5188,51 @@ function buildPortCheckboxes(wrapId, selectedPorts) {
       };
       sc.addEventListener('scroll', updateBar, { passive: true });
     }
-
+    let activeObserver = null;
     function observeVisibleCards() {
-      const targets = document.querySelectorAll('#dash-box .scroll-content > div > div:not(.hidden) > div');
-      if (!('IntersectionObserver' in window)) return;
-      const io = new IntersectionObserver((entries) => {
+      if (activeObserver) activeObserver.disconnect();
+      const targets = document.querySelectorAll('#dash-box .scroll-content > div > div:not(.hidden) > div, #ov-activity-list > div, #dyn-profiles-container > div');
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach(el => el.classList.add('is-visible'));
+        return;
+      }
+      activeObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry, i) => {
           if (entry.isIntersecting) {
-            entry.target.style.transitionDelay = Math.min(i * 40, 180) + 'ms';
+            entry.target.style.transitionDelay = Math.min(i * 45, 220) + 'ms';
             entry.target.classList.add('is-visible');
-            io.unobserve(entry.target);
+            activeObserver.unobserve(entry.target);
           }
         });
-      }, { root: sc || null, threshold: 0.04 });
-
+      }, { root: sc || null, threshold: 0.03 });
       targets.forEach((el) => {
         if (!el.classList.contains('magnus-reveal')) {
           el.classList.add('magnus-reveal');
         }
         el.classList.remove('is-visible');
-        io.observe(el);
+        activeObserver.observe(el);
       });
     }
-
     const origSwitch = window.switchTab;
     if (typeof origSwitch === 'function') {
       window.switchTab = function(tab) {
         origSwitch(tab);
         if (line) line.style.transform = 'scaleX(0)';
+        const mobActive = document.getElementById('mob-tab-' + tab);
+        if (mobActive && mobActive.scrollIntoView) {
+          mobActive.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
         requestAnimationFrame(observeVisibleCards);
       };
+    }
+    if ('MutationObserver' in window && sc) {
+      const mo = new MutationObserver(() => {
+        requestAnimationFrame(observeVisibleCards);
+      });
+      ['ov-activity-list', 'dyn-profiles-container'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) mo.observe(el, { childList: true });
+      });
     }
     window.addEventListener('DOMContentLoaded', observeVisibleCards);
   })();
