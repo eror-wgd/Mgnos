@@ -6,8 +6,8 @@ compatibility_flags = ["nodejs_compat"]
 # D1 Database binding for persistent configuration, users, usage tracking, and relay health
 [[d1_databases]]
 binding = "IOT_DB"
-database_name = "magnus-db"
-database_id = "YOUR_D1_DATABASE_ID_HERE"
+database_name = "mgnos"
+database_id = "5a4c6516-a9b2-4c1a-90c8-ec2dfed321d6"
 
 # Optional environment variables
 [vars]
