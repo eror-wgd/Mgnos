@@ -213,6 +213,13 @@
             <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="lbl_camouflage">Camouflage Host</label>
             <input type="text" id="cfCamouflage" value="https://www.ubuntu.com" class="input-field w-full px-3.5 py-2.5 text-xs font-mono" />
           </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);">Worker Bundle Format</label>
+            <select id="cfWorkerFormat" class="input-field w-full px-3.5 py-2.5 text-xs font-mono">
+              <option value="encoded">worker.encoded.js (XOR/Base64 Obfuscated - Recommended)</option>
+              <option value="normal">worker.js (Standard Clean Source)</option>
+            </select>
+          </div>
         </div>
         <div class="flex flex-col sm:flex-row gap-3 pt-2">
           <button type="button" onclick="verifyCredentials()" id="btnVerify" class="btn-secondary flex-1 py-2.5 px-4 text-xs" data-i18n="btn_verify">Verify Credentials</button>
@@ -227,7 +234,7 @@
             <button onclick="clearLogs()" class="text-xs font-semibold hover:underline" style="color: var(--text-muted);">Clear</button>
           </div>
           <div id="deployLog" class="rounded-lg p-4 h-72 overflow-y-auto font-mono text-xs space-y-1.5 border" style="background-color: var(--bg-subtle); border-color: var(--border-hairline); color: var(--text-secondary);">
-            <div>Ready to deploy Magnus Gateway v3.1.0.</div>
+            <div>Ready to deploy Magnus Gateway v3.1.0 (worker.encoded.js XOR/Base64 & worker.js).</div>
           </div>
           <div id="deployResult" class="hidden rounded-lg p-4 border space-y-2 text-xs" style="background-color: var(--accent-soft); border-color: var(--accent);">
             <div class="font-bold">Deployment Complete</div>
@@ -242,6 +249,7 @@
             <div style="color: var(--text-muted);">Direct root files ready for GitHub Pages or Workers</div>
           </div>
           <div class="flex items-center gap-2">
+            <a href="./worker.encoded.js" target="_blank" class="btn-secondary px-3 py-1.5 text-xs font-mono">worker.encoded.js</a>
             <a href="./dashboard.html" class="btn-secondary px-3 py-1.5 text-xs">Dashboard</a>
             <a href="./subscription.html" class="btn-secondary px-3 py-1.5 text-xs">Subscription</a>
           </div>
@@ -407,8 +415,10 @@ npx wrangler deploy</pre>
           if (createData.success && createData.result?.uuid) databaseId = createData.result.uuid;
           else databaseId = 'auto-d1-' + Date.now();
         }
-        log(`D1 Database ready (${databaseId}). Fetching ./worker.js...`);
-        const codeRes = await fetch('./worker.js');
+        const format = (document.getElementById('cfWorkerFormat')?.value || 'encoded');
+        const workerFile = format === 'encoded' ? './worker.encoded.js' : './worker.js';
+        log(`D1 Database ready (${databaseId}). Fetching ${workerFile}...`);
+        const codeRes = await fetch(workerFile);
         const workerCode = codeRes.ok ? await codeRes.text() : 'export default { fetch: () => new Response("Magnus Gateway") };';
         const metadata = {
           main_module: 'worker.js',

@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 const ROOT_STATIC_FILES = [
   'worker.js',
+  'worker.encoded.js',
   'dashboard.html',
   'subscription.html',
   'portal.html',

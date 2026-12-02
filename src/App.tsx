@@ -112,9 +112,10 @@ export default function App() {
   const [apiRoute, setApiRoute] = useState('sync');
   const [masterKey, setMasterKey] = useState('admin');
   const [camouflage, setCamouflage] = useState('https://www.ubuntu.com');
+  const [workerFormat, setWorkerFormat] = useState<'encoded' | 'normal'>('encoded');
   const [isDeploying, setIsDeploying] = useState(false);
   const [logs, setLogs] = useState<string[]>([
-    'Magnus Gateway v3.1.0 ready. Root worker.js, dashboard.html, and subscription.html detected.',
+    'Magnus Gateway v3.1.0 ready. Root worker.encoded.js (XOR/Base64), worker.js, dashboard.html, and subscription.html detected.',
   ]);
   const [deployResult, setDeployResult] = useState<{ dashUrl: string; subUrl: string } | null>(null);
 
@@ -234,10 +235,11 @@ export default function App() {
         }
       }
 
-      appendLog('Fetching root ./worker.js bundle...');
+      const targetFile = workerFormat === 'encoded' ? './worker.encoded.js' : './worker.js';
+      appendLog(`Fetching root ${targetFile} bundle...`);
       let workerCode = '';
       try {
-        const codeRes = await fetch('./worker.js');
+        const codeRes = await fetch(targetFile);
         if (codeRes.ok) workerCode = await codeRes.text();
       } catch {
         // fallback below
@@ -554,6 +556,20 @@ export default function App() {
                       className="w-full px-3.5 py-2.5 text-xs font-mono rounded-lg bg-slate-100 dark:bg-[#18202e] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
                     />
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">
+                      Worker Format
+                    </label>
+                    <select
+                      value={workerFormat}
+                      onChange={(e) => setWorkerFormat(e.target.value as 'encoded' | 'normal')}
+                      className="w-full px-3.5 py-2.5 text-xs font-mono rounded-lg bg-slate-100 dark:bg-[#18202e] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                    >
+                      <option value="encoded">worker.encoded.js (XOR/Base64 Obfuscated)</option>
+                      <option value="normal">worker.js (Standard Source)</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-1">
@@ -628,12 +644,12 @@ export default function App() {
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                     {[
+                      ['worker.encoded.js', './worker.encoded.js'],
                       ['worker.js', './worker.js'],
                       ['dashboard.html', './dashboard.html'],
                       ['subscription.html', './subscription.html'],
                       ['portal.html', './portal.html'],
                       ['wrangler.toml', './wrangler.toml'],
-                      ['clash.yml', './clash.yml'],
                     ].map(([name, href]) => (
                       <a
                         key={name}
