@@ -822,6 +822,7 @@ export default {
                     let isSingboxJson = false;
                     let isClashJson = false;
                     let isVJson = false;
+                    let isGamingJson = false;
 
                     // If flag is explicitly set, we respect it
                     if (
@@ -847,6 +848,8 @@ export default {
                         isSingboxJson = true;
                     } else if (flag === "vjson" || flag === "v") {
                         isVJson = true;
+                    } else if (flag === "gaming" || flag === "game") {
+                        isGamingJson = true;
                     } else if (flag === "base64") {
                         // Skip auto-detect to default to base64 plain-text subscription format
                     } else if (flag === "a" || flag === "raw" || flag === "") {
@@ -971,6 +974,9 @@ export default {
                     } else if (isVJson) {
                         resHeaders.set("Content-Type", "application/json; charset=utf-8");
                         return new Response(JSON.stringify(await buildVJsonProfile(clientHost, targetSub, allowInsecure, env), null, 2), { headers: resHeaders });
+                    } else if (isGamingJson) {
+                        resHeaders.set("Content-Type", "application/json; charset=utf-8");
+                        return new Response(JSON.stringify(await buildGamingJsonProfile(clientHost, targetSub, allowInsecure, env), null, 2), { headers: resHeaders });
                     } else {
                         resHeaders.set(
                             "Content-Type",
@@ -8559,6 +8565,395 @@ async function buildVJsonProfile(hostName, targetSub = null, allowInsecure = fal
 
     }
     return { outbounds: outboundsArr };
+}
+
+function createGamingConfigObject({
+    protocol,
+    address,
+    port,
+    credential,
+    security,
+    allowInsecure,
+    fingerprint,
+    serverName,
+    host,
+    wsPath,
+    remarks,
+}) {
+    const cleanAddress = String(address || "").replace(/^\[|\]$/g, "");
+    const numericPort = parseInt(port || "443", 10) || 443;
+    const isTrojan = protocol === "trojan" || protocol === "tr";
+    const outboundSettings = isTrojan
+        ? {
+              address: cleanAddress,
+              level: 8,
+              password: credential,
+              port: numericPort,
+          }
+        : {
+              address: cleanAddress,
+              encryption: "none",
+              id: credential,
+              level: 8,
+              port: numericPort,
+          };
+
+    const streamSettings = {
+        network: "ws",
+        security: security === "tls" ? "tls" : "none",
+    };
+    if (streamSettings.security === "tls") {
+        streamSettings.tlsSettings = {
+            allowInsecure: !!allowInsecure,
+            fingerprint: fingerprint || "chrome",
+            serverName: serverName || cleanAddress,
+        };
+    }
+    streamSettings.wsSettings = {
+        host: host || serverName || cleanAddress,
+        path: wsPath || "/",
+    };
+
+    return {
+        dns: {
+            servers: ["1.1.1.1", "8.8.8.8"],
+            tag: "dns-module",
+        },
+        inbounds: [
+            {
+                listen: "127.0.0.1",
+                port: 10808,
+                protocol: "socks",
+                settings: {
+                    auth: "noauth",
+                    udp: true,
+                    userLevel: 8,
+                },
+                sniffing: {
+                    destOverride: ["http", "tls", "quic"],
+                    enabled: true,
+                    routeOnly: false,
+                },
+                tag: "socks",
+            },
+        ],
+        log: {
+            loglevel: "warning",
+        },
+        outbounds: [
+            {
+                mux: {
+                    concurrency: -1,
+                    enabled: false,
+                },
+                protocol: isTrojan ? "trojan" : "vless",
+                settings: outboundSettings,
+                streamSettings: streamSettings,
+                tag: "proxy",
+            },
+            {
+                protocol: "freedom",
+                streamSettings: {
+                    network: "tcp",
+                    sockopt: {
+                        domainStrategy: "UseIP",
+                    },
+                },
+                tag: "direct",
+            },
+            {
+                protocol: "blackhole",
+                settings: {},
+                tag: "block",
+            },
+        ],
+        policy: {
+            levels: {
+                "8": {
+                    connIdle: 300,
+                    downlinkOnly: 1,
+                    handshake: 4,
+                    uplinkOnly: 1,
+                },
+            },
+            system: {
+                statsOutboundUplink: true,
+                statsOutboundDownlink: true,
+            },
+        },
+        remarks: remarks || "Magnus Node",
+        routing: {
+            domainStrategy: "AsIs",
+            rules: [
+                {
+                    network: "udp",
+                    outboundTag: "direct",
+                    type: "field",
+                },
+                {
+                    domain: ["geosite:google"],
+                    outboundTag: "proxy",
+                    type: "field",
+                },
+                {
+                    ip: ["ext:geoip-only-cn-private.dat:private"],
+                    outboundTag: "direct",
+                    type: "field",
+                },
+                {
+                    domain: ["geosite:private"],
+                    outboundTag: "direct",
+                    type: "field",
+                },
+                {
+                    ip: ["ext:geoip-only-cn-private.dat:cn"],
+                    outboundTag: "direct",
+                    type: "field",
+                },
+                {
+                    domain: ["geosite:cn"],
+                    outboundTag: "direct",
+                    type: "field",
+                },
+            ],
+        },
+        stats: {},
+    };
+}
+
+async function buildGamingJsonProfile(hostName, targetSub = null, allowInsecure = false, env = null) {
+    let ports = sysConfig.socketPorts
+        ? sysConfig.socketPorts
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean)
+        : ["443"];
+    let rawWsPath = `/${sysConfig.apiRoute}`;
+    let fp = sysConfig.agent || "chrome";
+
+    let configsArr = [];
+    let profiles = getAllProfiles(targetSub);
+    let allHostNames = [
+        ...new Set(profiles.flatMap((p) => getProfileHostNames(hostName, p))),
+    ];
+    await preloadIpFlags(profiles, allHostNames);
+
+    const safeDecode = (val) => {
+        try {
+            return decodeURIComponent(val);
+        } catch (e) {
+            return val;
+        }
+    };
+
+    profiles.forEach((p) => {
+        let pips = getEffectivePips(p);
+        let effectiveMode = p.userMode || sysConfig.mode;
+        let effectivePorts = p.userPorts
+            ? p.userPorts
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+            : ports;
+        let maxCfg = p.maxConfigs || null;
+
+        let configIndex = 0;
+        let profileHostNames = getProfileHostNames(hostName, p);
+
+        profileHostNames.forEach((hName) => {
+            let ipEntries = getCleanIpsWithNames(hName, p.cleanIp);
+            let allIps = ipEntries.map((e) => e.ip);
+            let ips = calcEffectiveIps(
+                allIps,
+                maxCfg,
+                effectiveMode,
+                effectivePorts,
+                pips.length,
+            );
+            let ipNameMap = {};
+            ipEntries.forEach((e) => {
+                ipNameMap[e.ip] = e.name;
+            });
+
+            effectivePorts.forEach((port) => {
+                let sec = getTransportParams(port) === "tls" ? "tls" : "none";
+                ips.forEach((ip) => {
+                    let _pips = pips.length > 0 ? pips : [null];
+                    _pips.forEach((selectedProxyIp) => {
+                        let ipName = ipNameMap[ip] || "";
+                        let vName = getConfigName(
+                            "alpha",
+                            p.name,
+                            port,
+                            hName,
+                            ip,
+                            selectedProxyIp,
+                            configIndex,
+                            ipName,
+                        );
+                        let tName = getConfigName(
+                            "beta",
+                            p.name,
+                            port,
+                            hName,
+                            ip,
+                            selectedProxyIp,
+                            configIndex,
+                            ipName,
+                        );
+                        if (effectiveMode === "alpha" || effectiveMode === "both") {
+                            let configUuid = generateConfigUuid(p.id, configIndex);
+                            registerConfigEntry(
+                                configUuid,
+                                p.id,
+                                selectedProxyIp || "",
+                            );
+                            configsArr.push(
+                                createGamingConfigObject({
+                                    protocol: "vless",
+                                    address: ip,
+                                    port: port,
+                                    credential: configUuid,
+                                    security: sec,
+                                    allowInsecure: allowInsecure,
+                                    fingerprint: fp,
+                                    serverName: hName,
+                                    host: hName,
+                                    wsPath: rawWsPath,
+                                    remarks: safeDecode(vName),
+                                }),
+                            );
+                        }
+                        if (effectiveMode === "beta" || effectiveMode === "both") {
+                            let randomJunk = Array.from(
+                                { length: 11 },
+                                () =>
+                                    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[
+                                        Math.floor(Math.random() * 62)
+                                    ],
+                            ).join("");
+                            let payloadTr = {
+                                junk: randomJunk,
+                                protocol: "tr",
+                                mode: "proxyip",
+                                panelIPs: [],
+                                relayIdx: configIndex,
+                            };
+                            let pathStrTr = "/" + btoa(JSON.stringify(payloadTr));
+                            configsArr.push(
+                                createGamingConfigObject({
+                                    protocol: "trojan",
+                                    address: ip,
+                                    port: port,
+                                    credential: p.id,
+                                    security: sec,
+                                    allowInsecure: allowInsecure,
+                                    fingerprint: fp,
+                                    serverName: hName,
+                                    host: hName,
+                                    wsPath: pathStrTr,
+                                    remarks: safeDecode(tName),
+                                }),
+                            );
+                        }
+                        if (
+                            sysConfig.enableDirectConfigs &&
+                            pips.length > 0 &&
+                            selectedProxyIp === pips[0]
+                        ) {
+                            configIndex++;
+                            let dvName = getConfigName(
+                                "alpha",
+                                p.name,
+                                port,
+                                hName,
+                                ip,
+                                null,
+                                configIndex,
+                                ipName,
+                                true,
+                            );
+                            let dtName = getConfigName(
+                                "beta",
+                                p.name,
+                                port,
+                                hName,
+                                ip,
+                                null,
+                                configIndex,
+                                ipName,
+                                true,
+                            );
+                            if (
+                                effectiveMode === "alpha" ||
+                                effectiveMode === "both"
+                            ) {
+                                let configUuid = generateConfigUuid(
+                                    p.id,
+                                    configIndex,
+                                );
+                                registerConfigEntry(configUuid, p.id, "");
+                                configsArr.push(
+                                    createGamingConfigObject({
+                                        protocol: "vless",
+                                        address: ip,
+                                        port: port,
+                                        credential: configUuid,
+                                        security: sec,
+                                        allowInsecure: allowInsecure,
+                                        fingerprint: fp,
+                                        serverName: hName,
+                                        host: hName,
+                                        wsPath: rawWsPath,
+                                        remarks: safeDecode(dvName),
+                                    }),
+                                );
+                            }
+                            if (
+                                effectiveMode === "beta" ||
+                                effectiveMode === "both"
+                            ) {
+                                let randomJunk2 = Array.from(
+                                    { length: 11 },
+                                    () =>
+                                        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[
+                                            Math.floor(Math.random() * 62)
+                                        ],
+                                ).join("");
+                                let payloadTr2 = {
+                                    junk: randomJunk2,
+                                    protocol: "tr",
+                                    mode: "proxyip",
+                                    panelIPs: [],
+                                    relayIdx: configIndex,
+                                };
+                                let pathStrTr2 =
+                                    "/" + btoa(JSON.stringify(payloadTr2));
+                                configsArr.push(
+                                    createGamingConfigObject({
+                                        protocol: "trojan",
+                                        address: ip,
+                                        port: port,
+                                        credential: p.id,
+                                        security: sec,
+                                        allowInsecure: allowInsecure,
+                                        fingerprint: fp,
+                                        serverName: hName,
+                                        host: hName,
+                                        wsPath: pathStrTr2,
+                                        remarks: safeDecode(dtName),
+                                    }),
+                                );
+                            }
+                        }
+                        configIndex++;
+                    });
+                });
+            });
+        });
+    });
+
+    return configsArr.length === 1 ? configsArr[0] : configsArr;
 }
 async function buildSingBoxJsonProfile(hostName, targetSub = null, allowInsecure = false, env = null) {
     let ports = sysConfig.socketPorts

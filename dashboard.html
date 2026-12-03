@@ -235,10 +235,13 @@
       background-size: 32px 32px;
     }
 
-    /* Sharp Architectural Frame Geometry (2px-3px precision) */
-    .rounded-3xl, .rounded-2xl { border-radius: 3px !important; }
-    .rounded-xl, .rounded-lg, .rounded { border-radius: 2px !important; }
-    .rounded-t-2xl { border-top-left-radius: 3px !important; border-top-right-radius: 3px !important; }
+    /* Soft Modern Geometry (8px-18px smooth corners) */
+    .rounded-3xl { border-radius: 18px !important; }
+    .rounded-2xl { border-radius: 14px !important; }
+    .rounded-xl { border-radius: 12px !important; }
+    .rounded-lg { border-radius: 10px !important; }
+    .rounded { border-radius: 8px !important; }
+    .rounded-t-2xl { border-top-left-radius: 14px !important; border-top-right-radius: 14px !important; }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -247,13 +250,13 @@
       background-color: var(--color-bg-alt) !important;
       color: var(--color-text) !important;
       border: 1px solid var(--color-border) !important;
-      transition: border-color 150ms ease, box-shadow 150ms ease !important;
-      border-radius: 2px !important;
+      transition: border-color 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo), background-color 200ms var(--ease-out-expo) !important;
+      border-radius: 10px !important;
     }
 
     input[type="text"]:not(.login-input):focus, input[type="password"]:not(.login-input):focus, input[type="number"]:not(.login-input):focus, select:focus, textarea:focus {
       border-color: var(--color-primary) !important;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 22%, transparent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent) !important;
     }
 
     select option {
@@ -261,90 +264,97 @@
       color: var(--color-text) !important;
     }
 
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+    ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 8px; }
 
     [data-accordion-content] {
       max-height: 0;
       overflow: hidden;
-      transition: max-height 280ms var(--ease-out-expo);
+      transition: max-height 320ms var(--ease-out-expo);
     }
 
     .login-input {
       background-color: var(--color-bg-alt) !important;
       border: 1px solid var(--color-border) !important;
       color: var(--color-text) !important;
-      border-radius: 2px !important;
+      border-radius: 10px !important;
+      transition: border-color 200ms var(--ease-out-expo), box-shadow 200ms var(--ease-out-expo) !important;
     }
 
     .login-input:focus {
       border-color: var(--color-primary) !important;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 22%, transparent) !important;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent) !important;
     }
 
-    /* Tactile Mechanical Keycap Controls */
+    /* Tactile Rounded Keycap Controls */
     .btn-keycap {
       background: var(--color-bg-alt);
       color: var(--color-text);
       border: 1px solid var(--color-border);
       border-bottom-width: 2px;
-      border-radius: 2px;
-      transition: transform 120ms var(--ease-out-expo), border-color 140ms ease, background-color 140ms ease;
+      border-radius: 10px;
+      transition: transform 200ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease, box-shadow 200ms var(--ease-out-expo);
     }
     .btn-keycap:hover {
       border-color: var(--color-primary);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--color-primary) 22%, transparent);
     }
     .btn-keycap:active {
-      transform: translateY(1px);
+      transform: translateY(1px) scale(0.98);
+      box-shadow: none;
     }
 
     .btn-keycap-primary {
       background: var(--color-primary);
       color: var(--color-on-primary);
-      border: 1px solid rgba(0, 0, 0, 0.25);
-      border-bottom: 2px solid rgba(0, 0, 0, 0.38);
-      border-radius: 2px;
-      transition: transform 120ms var(--ease-out-expo), background-color 140ms ease;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      border-bottom: 2px solid rgba(0, 0, 0, 0.32);
+      border-radius: 10px;
+      transition: transform 200ms var(--ease-out-expo), background-color 180ms ease, box-shadow 200ms var(--ease-out-expo);
     }
     .btn-keycap-primary:hover {
       background: var(--color-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -4px color-mix(in srgb, var(--color-primary) 40%, transparent);
     }
     .btn-keycap-primary:active {
-      transform: translateY(1px);
+      transform: translateY(1px) scale(0.98);
+      box-shadow: none;
     }
 
-    /* Hardware Rectangular Rocker Switch */
+    /* Soft Rounded Hardware Rocker Switch */
     .rocker-track {
       position: relative;
       width: 44px;
-      height: 22px;
+      height: 24px;
       background: var(--color-bg);
       border: 1px solid var(--color-border);
-      border-radius: 2px;
-      transition: background-color 160ms ease, border-color 160ms ease;
+      border-radius: 8px;
+      transition: background-color 220ms var(--ease-out-expo), border-color 220ms var(--ease-out-expo);
     }
     .rocker-track::after {
       content: '';
       position: absolute;
-      top: 2px;
-      inset-inline-start: 2px;
+      top: 3px;
+      inset-inline-start: 3px;
       width: 16px;
       height: 16px;
       background: var(--color-text-muted);
-      border-radius: 1px;
-      transition: transform 180ms var(--ease-out-expo), background-color 160ms ease;
+      border-radius: 6px;
+      transition: transform 260ms var(--ease-out-expo), background-color 220ms ease;
     }
     .peer:checked + .rocker-track {
       background: color-mix(in srgb, var(--color-primary) 18%, var(--color-bg));
       border-color: var(--color-primary);
     }
     .peer:checked + .rocker-track::after {
-      transform: translateX(22px);
+      transform: translateX(20px);
       background: var(--color-primary);
     }
     html[dir="rtl"] .peer:checked + .rocker-track::after {
-      transform: translateX(-22px);
+      transform: translateX(-20px);
     }
     .peer:checked + .rocker-track.rocker-danger {
       background: rgba(220, 38, 38, 0.16);
@@ -361,17 +371,19 @@
       background: #10B981;
     }
 
-    /* Segmented Architectural Gauge */
+    /* Soft Segmented Gauge */
     .gauge-track {
       position: relative;
       height: 8px;
       background: var(--color-bg-alt);
       border: 1px solid var(--color-border);
-      border-radius: 1px;
+      border-radius: 6px;
       overflow: hidden;
     }
     .gauge-fill-primary {
       height: 100%;
+      border-radius: 5px;
+      transition: width 680ms var(--ease-out-expo);
       background-image: repeating-linear-gradient(
         90deg,
         var(--color-primary) 0px,
@@ -382,6 +394,8 @@
     }
     .gauge-fill-emerald {
       height: 100%;
+      border-radius: 5px;
+      transition: width 680ms var(--ease-out-expo);
       background-image: repeating-linear-gradient(
         90deg,
         #10B981 0px,
@@ -394,17 +408,21 @@
     /* Vertical Index Switchboard Rail */
     .nav-item {
       position: relative;
-      border-inline-start: 2px solid transparent;
-      border-radius: 2px;
-      transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out-expo);
+      border-inline-start: 3px solid transparent;
+      border-radius: 10px;
+      transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 200ms var(--ease-out-expo);
     }
     .nav-item:hover {
       color: var(--color-text) !important;
-      background: color-mix(in srgb, var(--color-bg-alt) 65%, transparent);
+      background: color-mix(in srgb, var(--color-bg-alt) 70%, transparent);
+      transform: translateX(2px);
+    }
+    html[dir="rtl"] .nav-item:hover {
+      transform: translateX(-2px);
     }
     .nav-item.active {
       color: var(--color-primary) !important;
-      background: color-mix(in srgb, var(--color-primary) 11%, transparent);
+      background: color-mix(in srgb, var(--color-primary) 12%, transparent);
       border-inline-start-color: var(--color-primary) !important;
     }
 
@@ -414,9 +432,9 @@
     }
 
     .mobile-nav-item {
-      border-radius: 2px;
+      border-radius: 10px;
       border-top: 2px solid transparent;
-      transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+      transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, transform 180ms var(--ease-out-expo);
     }
     .mobile-nav-item.active {
       background: color-mix(in srgb, var(--color-primary) 12%, transparent);
@@ -425,13 +443,14 @@
     }
 
     .native-press {
-      transition: transform 140ms var(--ease-out-expo), border-color 140ms ease, background-color 140ms ease;
+      transition: transform 200ms var(--ease-out-expo), border-color 180ms ease, background-color 180ms ease, box-shadow 200ms var(--ease-out-expo);
     }
     .native-press:hover {
       border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
+      transform: translateY(-1px);
     }
     .native-press:active {
-      transform: translateY(1px);
+      transform: translateY(1px) scale(0.98);
     }
 
     button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
@@ -440,33 +459,34 @@
     }
 
     @keyframes magnusTabIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(12px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .fade-in, .animate-fade-in {
-      animation: magnusTabIn 260ms var(--ease-out-expo) both;
+      animation: magnusTabIn 380ms var(--ease-out-expo) both;
     }
 
     html.reveal-ready .magnus-reveal:not(.is-visible) {
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(16px) scale(0.99);
     }
     .magnus-reveal {
-      transition: opacity 400ms var(--ease-out-expo), transform 400ms var(--ease-out-expo);
+      transition: opacity 560ms var(--ease-out-expo), transform 560ms var(--ease-out-expo), border-color 200ms ease;
       will-change: transform, opacity;
     }
     .magnus-reveal.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
 
     #magnus-scroll-line {
       height: 2px;
       background: var(--color-primary);
+      border-radius: 2px;
       transform-origin: left center;
       transform: scaleX(0);
-      transition: transform 80ms linear;
+      transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
     html[dir="rtl"] #magnus-scroll-line {
@@ -2626,8 +2646,9 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               sc.style.overflow = '';
               sc.classList.remove('flex', 'flex-col');
               if (sc.firstElementChild) sc.firstElementChild.classList.remove('flex-1', 'min-h-0', 'flex', 'flex-col');
-              sc.scrollTop = 0;
+              try { sc.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { sc.scrollTop = 0; }
           }
+          if (typeof initMagnusMotion === 'function') initMagnusMotion();
           updateTitle();
           if (dashboardInterval) { clearInterval(dashboardInterval); dashboardInterval = null; }
           if (networkInterval) { clearInterval(networkInterval); networkInterval = null; }
@@ -2853,7 +2874,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               card.innerHTML = `
                   <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--color-border)]">
                       <span class="font-display font-bold text-sm truncate">${escapeHtml(p.name || 'Default')}</span>
-                      <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[var(--color-border)] bg-[var(--color-bg-alt)] shrink-0" style="color: var(--color-text-muted);">${escapeHtml(shortId)}</span>
+                      <span class="text-[11px] font-mono px-1.5 py-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-alt)] shrink-0" style="color: var(--color-text-muted);">${escapeHtml(shortId)}</span>
                   </div>
                   <div class="space-y-1.5">
                       <label class="block text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: var(--color-text-muted);">${syncLabel}</label>
@@ -3653,7 +3674,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                               </div>
                               <p class="text-[11px] font-mono truncate mt-0.5" style="color: var(--color-text-muted);">${escapeHtml(String(u.id).slice(0, 13))}...</p>
                           </div>
-                          <span class="text-[11px] font-mono uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-[2px] border border-[var(--color-border)] bg-[var(--color-surface)] shrink-0 ${statusColor}">${statusTxt}</span>
+                          <span class="text-[11px] font-mono uppercase tracking-wider font-bold px-1.5 py-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] shrink-0 ${statusColor}">${statusTxt}</span>
                       </div>
 
                       <div class="space-y-2 text-xs font-mono tabular-nums">
@@ -3953,7 +3974,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           globalItems.forEach(item => {
               const isChecked = userItems === null ? true : userItems.includes(item);
               const label = document.createElement('label');
-              label.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[var(--color-bg-alt)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer text-xs font-mono transition-colors';
+              label.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-bg-alt)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer text-xs font-mono transition-colors';
               label.innerHTML = `<input type="checkbox" value="${escapeHtml(item)}" class="accent-primary" ${isChecked ? 'checked' : ''}><span>${escapeHtml(item)}</span>`;
               wrap.appendChild(label);
           });
@@ -3972,7 +3993,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           hosts.forEach(h => {
               const isChecked = userNodes.length === 0 ? false : userNodes.includes(h);
               const label = document.createElement('label');
-              label.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[var(--color-bg-alt)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer text-xs font-mono transition-colors';
+              label.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-bg-alt)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer text-xs font-mono transition-colors';
               label.innerHTML = `<input type="checkbox" value="${escapeHtml(h)}" class="accent-primary" ${isChecked ? 'checked' : ''}><span>${escapeHtml(h)}</span>`;
               wrap.appendChild(label);
           });
@@ -3986,7 +4007,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           (globalPorts || ['443']).forEach(p => {
               const isChecked = userPorts === null ? true : userPorts.includes(p);
               const label = document.createElement('label');
-              label.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[var(--color-bg-alt)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer text-xs font-mono transition-colors';
+              label.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--color-bg-alt)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer text-xs font-mono transition-colors';
               label.innerHTML = `<input type="checkbox" value="${escapeHtml(p)}" class="accent-primary" ${isChecked ? 'checked' : ''}><span>${escapeHtml(p)}</span>`;
               wrap.appendChild(label);
           });
