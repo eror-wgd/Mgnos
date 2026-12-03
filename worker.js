@@ -162,7 +162,7 @@ async function d1Get(env, key) {
     return null;
 }
 async function d1Put(env, key, value) {
-    if (!env.IOT_DB) return;
+    if (!env.IOT_DB) return { ok: false, error: "IOT_DB binding missing" };
     await d1Init(env);
     try {
         await env.IOT_DB.prepare(
@@ -170,14 +170,20 @@ async function d1Put(env, key, value) {
         )
             .bind(key, value)
             .run();
-    } catch (e) {}
+        return { ok: true };
+    } catch (e) {
+        return { ok: false, error: e?.message || "D1 write error" };
+    }
 }
 
 async function cachedD1Put(env, key, value) {
-    await d1Put(env, key, value);
-    if (key === "sys_config") sysConfigCacheTime = 0;
-    else if (key === "sys_usage") sysUsageCacheTime = 0;
-    else if (key === "backup_ip") backupIpCacheTime = 0;
+    const res = await d1Put(env, key, value);
+    if (res && res.ok) {
+        if (key === "sys_config") sysConfigCacheTime = 0;
+        else if (key === "sys_usage") sysUsageCacheTime = 0;
+        else if (key === "backup_ip") backupIpCacheTime = 0;
+    }
+    return res;
 }
 
 function sha224Hex(m) {
@@ -515,9 +521,11 @@ export default {
                         }
                         html = html.replace(/__CURRENT_VERSION__/g, CURRENT_VERSION);
                         if (env.IOT_DB !== undefined) {
-                            html = html.replace('__HAS_DB_WARNING__', '');
+                            html = html.replace(/__HAS_DB_WARNING__/g, '');
+                            html = html.replace(/__HAS_DB_FLAG__/g, 'true');
                         } else {
-                            html = html.replace('__HAS_DB_WARNING__', '<div class="mb-5 p-4 rounded-2xl flex items-start gap-3" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);"><span style="color:#f87171;">&#9888;&#65039;</span><span class="text-sm" style="color:#fca5a5;" data-i18n="missing_db">Database not connected. Settings won\'t be saved.</span></div>');
+                            html = html.replace(/__HAS_DB_WARNING__/g, '<div class="mb-4 p-3.5 rounded-xl flex items-start gap-3 border" style="background:rgba(220,38,38,0.10);border-color:rgba(220,38,38,0.28);"><span class="text-sm leading-none mt-0.5" style="color:#f87171;">&#9888;&#65039;</span><span class="text-xs font-medium leading-relaxed" style="color:#fca5a5;" data-i18n="missing_db">Database not connected. Settings and users won\'t be saved.</span></div>');
+                            html = html.replace(/__HAS_DB_FLAG__/g, 'false');
                         }
                         return new Response(html, {
                             headers: { "Content-Type": "text/html;charset=utf-8" },
@@ -698,22 +706,27 @@ export default {
                                 cleanUrl.searchParams.delete('type'); cleanUrl.searchParams.delete('output'); cleanUrl.searchParams.delete('raw');
                                 const syncNormal = cleanUrl.href;
                                 const syncRaw = cleanUrl.href + (cleanUrl.href.includes('?') ? '&flag=a' : '?flag=a');
+                                let syncNormalBase64 = '';
+                                try { syncNormalBase64 = btoa(unescape(encodeURIComponent(syncNormal))); } catch (e) { syncNormalBase64 = btoa(syncNormal); }
+                                const safeUserNameHtml = String(targetUser.name || 'Default').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+                                const safeUserNameUrl = encodeURIComponent(targetUser.name || 'Default');
                                 // Total progress bar
                                 let totalProgress = '';
                                 if (limitTotal) {
-                                    totalProgress = `<div class="w-full rounded-full h-1.5 mt-3 overflow-hidden progress-bar-bg"><div class="h-1.5 rounded-full" style="background: var(--accent); width: ${totalPercent}%;"></div></div><p class="text-[10px] text-muted text-right mt-1.5" data-i18n="used">${totalPercent}% Used</p>`;
+                                    totalProgress = `<div class="w-full rounded-full h-1.5 mt-2.5 overflow-hidden progress-bar-bg"><div class="h-1.5 rounded-full" style="background: var(--accent); width: ${totalPercent}%;"></div></div><p class="text-[11px] text-muted mt-1.5 font-mono tabular-nums" data-i18n="used">${totalPercent}% Used</p>`;
                                 } else {
-                                    totalProgress = '<p class="text-[10px] text-muted mt-2" data-i18n="unlimitedPlan">Unlimited Plan</p>';
+                                    totalProgress = '<p class="text-[11px] text-muted mt-2" data-i18n="unlimitedPlan">Unlimited Plan</p>';
                                 }
                                 // Daily progress bar
                                 let dailyProgress = '';
                                 if (limitDaily) {
-                                    dailyProgress = `<div class="w-full rounded-full h-1.5 mt-3 overflow-hidden progress-bar-bg"><div class="h-1.5 rounded-full" style="background: var(--amber-text); width: ${dailyPercent}%;"></div></div><p class="text-[10px] text-muted text-right mt-1.5" data-i18n="used">${dailyPercent}% Used</p>`;
+                                    dailyProgress = `<div class="w-full rounded-full h-1.5 mt-2.5 overflow-hidden progress-bar-bg"><div class="h-1.5 rounded-full" style="background: var(--amber-text); width: ${dailyPercent}%;"></div></div><p class="text-[11px] text-muted mt-1.5 font-mono tabular-nums" data-i18n="used">${dailyPercent}% Used</p>`;
                                 } else {
-                                    dailyProgress = '<p class="text-[10px] text-muted mt-2" data-i18n="noDailyLimit">No Daily Limit</p>';
+                                    dailyProgress = '<p class="text-[11px] text-muted mt-2" data-i18n="noDailyLimit">No Daily Limit</p>';
                                 }
-                                // Replace placeholders
-                                html = html.replace(/__USER_NAME__/g, targetUser.name);
+                                // Replace placeholders safely
+                                html = html.replace(/__USER_NAME_URL__/g, safeUserNameUrl);
+                                html = html.replace(/__USER_NAME__/g, safeUserNameHtml);
                                 html = html.replace(/__USER_ID__/g, targetUser.id);
                                 html = html.replace(/__STATUS_CODE__/g, statusCode);
                                 html = html.replace(/__TOTAL_GB__/g, totalGb);
@@ -723,6 +736,7 @@ export default {
                                 html = html.replace(/__LIMIT_DAILY_GB__/g, limitDailyGb);
                                 html = html.replace(/__DAILY_PERCENT__/g, dailyPercent);
                                 html = html.replace(/__EXPIRY_DATE__/g, expiryDateTxt);
+                                html = html.replace(/__SYNC_NORMAL_BASE64__/g, syncNormalBase64);
                                 html = html.replace(/__SYNC_NORMAL__/g, syncNormal);
                                 html = html.replace(/__SYNC_RAW__/g, syncRaw);
                                 html = html.replace(/__TOTAL_PROGRESS__/g, totalProgress);
@@ -858,6 +872,59 @@ export default {
                         ) {
                             isSingboxJson = true;
                         }
+                    }
+
+                    if (flag === "json" && isValidUser && targetUser) {
+                        const idClean = targetUser.id.replace(/-/g, '').toLowerCase();
+                        const sysU = sysUsageCache?.users?.[idClean] || { reqs: 0, dReqs: 0, lastDay: '' };
+                        const totalReqs = sysU.reqs || 0;
+                        const todayDate = new Date().toISOString().split('T')[0];
+                        const dailyReqs = sysU.lastDay === todayDate ? (sysU.dReqs || 0) : 0;
+                        const limitTotal = targetUser.limitTotalReq || 0;
+                        const limitDaily = targetUser.limitDailyReq || 0;
+                        const totalGb = (totalReqs / 6000).toFixed(2);
+                        const limitTotalGb = limitTotal ? (limitTotal / 6000).toFixed(2) : '9999';
+                        const dailyGb = (dailyReqs / 6000).toFixed(2);
+                        const limitDailyGb = limitDaily ? (limitDaily / 6000).toFixed(2) : '9999';
+                        let expiryDateTxt = '2099-01-01';
+                        let isExpired = false;
+                        if (targetUser.expiryMs) {
+                            expiryDateTxt = new Date(targetUser.expiryMs).toISOString().split('T')[0];
+                            if (Date.now() > targetUser.expiryMs) isExpired = true;
+                        }
+                        let statusCode = 'active';
+                        if (targetUser.isPaused) statusCode = 'paused';
+                        else if (isExpired) statusCode = 'expired';
+                        else if (limitTotal && totalReqs >= limitTotal) statusCode = 'limit';
+                        else if (limitDaily && dailyReqs >= limitDaily) statusCode = 'dailyLimit';
+                        let cleanUrl = new URL(url.href);
+                        let panelUrlToUse = sysConfig.customPanelUrl;
+                        if (targetUser.userPanelUrl && targetUser.userPanelUrl.trim()) panelUrlToUse = targetUser.userPanelUrl.trim();
+                        if (panelUrlToUse) {
+                            let customUrlStr = panelUrlToUse;
+                            if (!customUrlStr.startsWith('http://') && !customUrlStr.startsWith('https://')) customUrlStr = 'https://' + customUrlStr;
+                            try { const customUrl = new URL(customUrlStr); cleanUrl.protocol = customUrl.protocol; cleanUrl.host = customUrl.host; } catch(e) {}
+                        }
+                        cleanUrl.searchParams.delete('flag'); cleanUrl.searchParams.delete('format');
+                        cleanUrl.searchParams.delete('type'); cleanUrl.searchParams.delete('output'); cleanUrl.searchParams.delete('raw');
+                        const syncNormal = cleanUrl.href;
+                        const syncRaw = cleanUrl.href + (cleanUrl.href.includes('?') ? '&flag=a' : '?flag=a');
+                        let syncNormalBase64 = '';
+                        try { syncNormalBase64 = btoa(unescape(encodeURIComponent(syncNormal))); } catch (e) { syncNormalBase64 = btoa(syncNormal); }
+                        resHeaders.set("Content-Type", "application/json; charset=utf-8");
+                        return new Response(JSON.stringify({
+                            userName: targetUser.name,
+                            userId: targetUser.id,
+                            statusCode,
+                            totalGb,
+                            limitTotalGb,
+                            dailyGb,
+                            limitDailyGb,
+                            expiryDate: expiryDateTxt,
+                            syncNormal,
+                            syncRaw,
+                            syncNormalBase64
+                        }), { headers: resHeaders });
                     }
 
                     if (isClashYaml) {
@@ -2555,7 +2622,13 @@ async function handleConfigSync(request, env, ctx) {
                 await Promise.all(geoPromises);
             }
             sysConfig = nextConfig;
-            await cachedD1Put(env, "sys_config", JSON.stringify(nextConfig));
+            const saveCfgRes = await cachedD1Put(env, "sys_config", JSON.stringify(nextConfig));
+            if (!saveCfgRes || !saveCfgRes.ok) {
+                return new Response(
+                    JSON.stringify({ success: false, msg: saveCfgRes?.error || "Database write failed" }),
+                    { status: 500, headers: { "Content-Type": "application/json" } },
+                );
+            }
         }
 
         let tagWarning = null;
@@ -2583,7 +2656,13 @@ async function handleConfigSync(request, env, ctx) {
                     lastDay: new Date().toISOString().split("T")[0],
                 };
             }
-            await cachedD1Put(env, "sys_usage", JSON.stringify(sysUsageCache));
+            const saveUsageRes = await cachedD1Put(env, "sys_usage", JSON.stringify(sysUsageCache));
+            if (!saveUsageRes || !saveUsageRes.ok) {
+                return new Response(
+                    JSON.stringify({ success: false, msg: saveUsageRes?.error || "Usage reset failed" }),
+                    { status: 500, headers: { "Content-Type": "application/json" } },
+                );
+            }
         }
 
         if (data.config && !data.fromMaster) {
@@ -2683,13 +2762,36 @@ async function handleConfigSync(request, env, ctx) {
             );
         }
 
+        let syncBaseHost = new URL(request.url).host;
+        let syncProto = "https";
+        if (nextConfig.customPanelUrl && nextConfig.customPanelUrl.trim()) {
+            let customUrlStr = nextConfig.customPanelUrl.trim();
+            if (!customUrlStr.startsWith("http://") && !customUrlStr.startsWith("https://")) {
+                customUrlStr = "https://" + customUrlStr;
+            }
+            try {
+                const customUrl = new URL(customUrlStr);
+                syncBaseHost = customUrl.host;
+                syncProto = customUrl.protocol.replace(":", "");
+            } catch (e) {}
+        }
+        const updatedProfiles = getAllProfiles().map((p) => {
+            const subSuffix = p.name === "Default" ? "" : "?sub=" + encodeURIComponent(p.name);
+            return {
+                name: p.name,
+                id: p.id,
+                sync: `${syncProto}://${syncBaseHost}/${nextConfig.apiRoute}${subSuffix}`,
+            };
+        });
+
         return new Response(
             JSON.stringify({
                 success: true,
                 newRoute: nextConfig.apiRoute,
                 tagWarning,
+                profiles: updatedProfiles,
             }),
-            { status: 200 },
+            { status: 200, headers: { "Content-Type": "application/json" } },
         );
     } catch (e) {
         return new Response(JSON.stringify({ success: false }), {
