@@ -331,9 +331,11 @@
       animation: magnusTabIn 300ms var(--ease-out-expo) both;
     }
 
-    .magnus-reveal {
+    html.reveal-ready .magnus-reveal:not(.is-visible) {
       opacity: 0;
       transform: translateY(12px);
+    }
+    .magnus-reveal {
       transition: opacity 460ms var(--ease-out-expo), transform 460ms var(--ease-out-expo);
       will-change: transform, opacity;
     }
@@ -4313,6 +4315,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               sc.addEventListener('scroll', onScroll, { passive: true });
               onScroll();
           }
+          document.documentElement.classList.add('reveal-ready');
           const reveals = document.querySelectorAll('.magnus-reveal');
           if ('IntersectionObserver' in window) {
               const io = new IntersectionObserver((entries) => {
@@ -4323,11 +4326,19 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                           io.unobserve(entry.target);
                       }
                   });
-              }, { root: sc || null, threshold: 0.04 });
+              }, { root: sc || null, threshold: 0.01 });
               reveals.forEach(el => {
-                  el.classList.remove('is-visible');
-                  io.observe(el);
+                  const rect = el.getBoundingClientRect();
+                  if (rect.top <= window.innerHeight * 0.98) {
+                      el.classList.add('is-visible');
+                  } else {
+                      el.classList.remove('is-visible');
+                      io.observe(el);
+                  }
               });
+              setTimeout(() => {
+                  document.querySelectorAll('.magnus-reveal:not(.is-visible)').forEach(el => el.classList.add('is-visible'));
+              }, 700);
           } else {
               reveals.forEach(el => el.classList.add('is-visible'));
           }

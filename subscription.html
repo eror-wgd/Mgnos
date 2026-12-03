@@ -208,9 +208,11 @@
       transform-origin: right center;
     }
 
-    [data-reveal] {
+    html.reveal-ready [data-reveal]:not(.is-visible) {
       opacity: 0;
       transform: translateY(14px);
+    }
+    [data-reveal] {
       transition: opacity 480ms var(--ease-out-expo), transform 480ms var(--ease-out-expo);
       will-change: transform, opacity;
     }
@@ -711,7 +713,7 @@
       const badge = document.getElementById('status-badge');
       if (badge) {
         const rawCode = (badge.dataset.status || badge.textContent || 'active').trim();
-        badge.dataset.status = rawCode.includes('__STATUS_CODE__') ? 'active' : rawCode;
+        badge.dataset.status = rawCode.includes(TOK.statusCode) ? 'active' : rawCode;
         const code = badge.dataset.status;
         const map = {
           active: { text: t.statusActive, color: 'var(--emerald-text)' },
@@ -798,9 +800,30 @@
       }
     }
 
+    const TOK = {
+      userName: '__' + 'USER_NAME' + '__',
+      userId: '__' + 'USER_ID' + '__',
+      expiryDate: '__' + 'EXPIRY_DATE' + '__',
+      statusCode: '__' + 'STATUS_CODE' + '__',
+      totalGb: '__' + 'TOTAL_GB' + '__',
+      limitTotalGb: '__' + 'LIMIT_TOTAL_GB' + '__',
+      dailyGb: '__' + 'DAILY_GB' + '__',
+      limitDailyGb: '__' + 'LIMIT_DAILY_GB' + '__',
+      syncNormalB64: '__' + 'SYNC_NORMAL_BASE64' + '__',
+      syncNormal: '__' + 'SYNC_NORMAL' + '__',
+      syncRaw: '__' + 'SYNC_RAW' + '__'
+    };
+
+    function getSsrUserName() {
+      const badge = document.getElementById('user-badge');
+      const txt = badge ? badge.textContent.trim() : '';
+      return (!txt || txt.includes(TOK.userName)) ? 'Default' : txt;
+    }
+
     function resolveSubscriptionUrl() {
-      let normalLink = '__SYNC_NORMAL__';
-      if (normalLink.includes('__SYNC_NORMAL__')) {
+      const linkEl = document.getElementById('link-normal');
+      let normalLink = linkEl ? (linkEl.value || '').trim() : '';
+      if (!normalLink || normalLink.includes(TOK.syncNormal)) {
         const currentUrl = new URL(window.location.href);
         const subParam = currentUrl.searchParams.get('sub');
         const pathParts = currentUrl.pathname.split('/').filter(Boolean);
@@ -817,7 +840,7 @@
       try {
         const rawInput = document.getElementById('link-raw');
         let rawUrl = rawInput ? rawInput.value : '';
-        if (!rawUrl || rawUrl.includes('__SYNC_') || rawUrl.includes('__')) {
+        if (!rawUrl || rawUrl.includes(TOK.syncRaw) || rawUrl.includes(TOK.syncNormal)) {
           const normalLink = resolveSubscriptionUrl();
           rawUrl = normalLink + (normalLink.includes('?') ? '&flag=raw' : '?flag=raw');
         }
@@ -884,14 +907,14 @@
 
     function setupInputs(normalLink, userName) {
       document.querySelectorAll('a').forEach(a => {
-        if (a.href.includes('__SYNC_NORMAL_BASE64__')) {
-          a.href = a.href.replace('__SYNC_NORMAL_BASE64__', safeBtoa(normalLink));
+        if (a.href.includes(TOK.syncNormalB64)) {
+          a.href = a.href.replace(TOK.syncNormalB64, safeBtoa(normalLink));
         }
-        if (a.href.includes('__SYNC_NORMAL__')) {
-          a.href = a.href.replace('__SYNC_NORMAL__', encodeURIComponent(normalLink));
+        if (a.href.includes(TOK.syncNormal)) {
+          a.href = a.href.replace(TOK.syncNormal, encodeURIComponent(normalLink));
         }
-        if (a.href.includes('__USER_NAME__')) {
-          a.href = a.href.replace('__USER_NAME__', encodeURIComponent(userName));
+        if (a.href.includes(TOK.userName)) {
+          a.href = a.href.replace(TOK.userName, encodeURIComponent(userName));
         }
       });
 
@@ -914,7 +937,10 @@
     }
 
     async function hydrateFromApi() {
-      if (!document.body.innerHTML.includes('__USER_NAME__') && !document.body.innerHTML.includes('__SYNC_NORMAL__')) {
+      const mainEl = document.querySelector('main');
+      if (!mainEl) return;
+      const htmlSnapshot = mainEl.innerHTML;
+      if (!htmlSnapshot.includes(TOK.userName) && !htmlSnapshot.includes(TOK.syncNormal)) {
         return;
       }
       try {
@@ -924,50 +950,65 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.userName) return;
-        const mainEl = document.querySelector('main');
-        if (mainEl) {
-          mainEl.innerHTML = mainEl.innerHTML
-            .replace(/__USER_NAME__/g, data.userName || 'Default')
-            .replace(/__USER_ID__/g, data.userId || '00000000-0000-0000-0000-000000000000')
-            .replace(/__EXPIRY_DATE__/g, data.expiryDate || 'Unlimited')
-            .replace(/__STATUS_CODE__/g, data.statusCode || 'active')
-            .replace(/__TOTAL_GB__/g, data.totalGb || '0.00')
-            .replace(/__LIMIT_TOTAL_GB__/g, data.limitTotalGb || 'Unlimited')
-            .replace(/__DAILY_GB__/g, data.dailyGb || '0.00')
-            .replace(/__LIMIT_DAILY_GB__/g, data.limitDailyGb || 'Unlimited')
-            .replace(/__SYNC_NORMAL_BASE64__/g, data.syncNormalBase64 || safeBtoa(normalLink))
-            .replace(/__SYNC_NORMAL__/g, data.syncNormal || normalLink)
-            .replace(/__SYNC_RAW__/g, data.syncRaw || (normalLink + '&flag=raw'));
-        }
+        const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        mainEl.innerHTML = mainEl.innerHTML
+          .replace(new RegExp(TOK.userName, 'g'), esc(data.userName || 'Default'))
+          .replace(new RegExp(TOK.userId, 'g'), esc(data.userId || '00000000-0000-0000-0000-000000000000'))
+          .replace(new RegExp(TOK.expiryDate, 'g'), esc(data.expiryDate || 'Unlimited'))
+          .replace(new RegExp(TOK.statusCode, 'g'), esc(data.statusCode || 'active'))
+          .replace(new RegExp(TOK.totalGb, 'g'), esc(data.totalGb || '0.00'))
+          .replace(new RegExp(TOK.limitTotalGb, 'g'), esc(data.limitTotalGb || 'Unlimited'))
+          .replace(new RegExp(TOK.dailyGb, 'g'), esc(data.dailyGb || '0.00'))
+          .replace(new RegExp(TOK.limitDailyGb, 'g'), esc(data.limitDailyGb || 'Unlimited'))
+          .replace(new RegExp(TOK.syncNormalB64, 'g'), esc(data.syncNormalBase64 || safeBtoa(normalLink)))
+          .replace(new RegExp(TOK.syncNormal, 'g'), esc(data.syncNormal || normalLink))
+          .replace(new RegExp(TOK.syncRaw, 'g'), esc(data.syncRaw || (normalLink + '&flag=raw')));
         applyLang();
         setupInputs(data.syncNormal || normalLink, data.userName || 'Default');
         updateRings();
+        initSmoothScrollEffects();
       } catch (e) {}
     }
 
     function initSmoothScrollEffects() {
       const progress = document.getElementById('scroll-progress');
-      const onScroll = () => {
-        if (!progress) return;
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        progress.style.transform = 'scaleX(' + ratio + ')';
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+      if (!window.__magnusSubScrollBound) {
+        window.__magnusSubScrollBound = true;
+        const onScroll = () => {
+          if (!progress) return;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          progress.style.transform = 'scaleX(' + ratio + ')';
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+      }
 
+      document.documentElement.classList.add('reveal-ready');
       const revealEls = document.querySelectorAll('[data-reveal]');
       if ('IntersectionObserver' in window) {
         const io = new IntersectionObserver((entries) => {
           entries.forEach((entry, idx) => {
             if (entry.isIntersecting) {
-              entry.target.style.transitionDelay = Math.min(idx * 60, 240) + 'ms';
+              entry.target.style.transitionDelay = Math.min(idx * 55, 220) + 'ms';
               entry.target.classList.add('is-visible');
               io.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.05 });
-        revealEls.forEach(el => io.observe(el));
+        }, { threshold: 0.01 });
+        revealEls.forEach(el => {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= window.innerHeight * 0.98) {
+            el.classList.add('is-visible');
+          } else {
+            io.observe(el);
+          }
+        });
+        setTimeout(() => {
+          document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach(el => {
+            el.classList.add('is-visible');
+          });
+        }, 700);
       } else {
         revealEls.forEach(el => el.classList.add('is-visible'));
       }
@@ -997,7 +1038,7 @@
       applyLang();
       initSmoothScrollEffects();
       const normalLink = resolveSubscriptionUrl();
-      setupInputs(normalLink, '__USER_NAME__');
+      setupInputs(normalLink, getSsrUserName());
       requestAnimationFrame(updateRings);
       hydrateFromApi();
     })();
