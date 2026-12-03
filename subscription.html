@@ -264,6 +264,7 @@
       <nav class="hidden md:flex items-center gap-6 text-xs font-semibold" style="color: var(--text-secondary);">
         <a href="#account-summary" class="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0" data-i18n="navOverview">Overview</a>
         <a href="#endpoint-vault" class="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0" data-i18n="navUniversal">Endpoints</a>
+        <a href="#configs-browser" class="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0" data-i18n="navConfigs">Configs</a>
         <a href="#client-formats" class="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0" data-i18n="navFormats">Formats</a>
         <a href="#quick-import" class="hover:text-[var(--text-primary)] transition-colors whitespace-nowrap shrink-0" data-i18n="navApps">Clients</a>
       </nav>
@@ -409,6 +410,43 @@
 
       <input type="text" id="link-normal" value="__SYNC_NORMAL__" readonly class="hidden" aria-hidden="true" />
       <input type="text" id="link-raw" value="__SYNC_RAW__" readonly class="hidden" aria-hidden="true" />
+    </section>
+
+    <!-- Individual Configs Browser (Copy + QR + Copy All) -->
+    <section id="configs-browser" data-reveal class="magnus-panel p-6 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b" style="border-color: var(--border-hairline);">
+        <div>
+          <div class="flex items-baseline gap-2.5">
+            <h2 class="font-display text-base sm:text-lg font-bold" style="color: var(--text-primary);" data-i18n="configsTitle">Individual Configurations</h2>
+            <span id="configs-count" class="text-xs font-mono font-bold tabular-nums" style="color: var(--accent);">0</span>
+          </div>
+          <p class="text-xs mt-1" style="color: var(--text-secondary);" data-i18n="configsDesc">Inspect active node links individually, copy a single config, scan its QR code, or copy the full list.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" onclick="loadIndividualConfigs(true)" class="btn-secondary px-3.5 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span data-i18n="refresh">Refresh</span>
+          </button>
+          <button type="button" onclick="copyAllConfigs()" class="btn-primary px-4 py-2 text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+            <span data-i18n="copyAllConfigs">Copy All Configs</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <input type="text" id="configs-filter" oninput="renderIndividualConfigs()" data-i18n-ph="configsFilterPh" placeholder="Filter by node name, protocol, or host..." class="input-field flex-1 px-3.5 py-2.5 text-xs" />
+        <div id="configs-proto-tabs" class="flex items-center gap-1 p-1 rounded-lg shrink-0 overflow-x-auto" style="background-color: var(--bg-subtle);" role="tablist">
+          <button type="button" onclick="setConfigsProto('all', this)" class="fmt-tab active px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap">All</button>
+          <button type="button" onclick="setConfigsProto('vless', this)" class="fmt-tab px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap">VLESS</button>
+          <button type="button" onclick="setConfigsProto('trojan', this)" class="fmt-tab px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap">Trojan</button>
+        </div>
+      </div>
+
+      <div id="configs-list" class="max-h-[420px] overflow-y-auto divide-y" style="border-color: var(--border-hairline);">
+        <p class="py-8 text-center text-xs font-mono" style="color: var(--text-muted);" data-i18n="configsLoading">Loading individual configurations...</p>
+      </div>
     </section>
 
     <!-- Bottom 2-Column Workspace -->
@@ -573,6 +611,7 @@
       en: {
         navOverview: "Overview",
         navUniversal: "Endpoints",
+        navConfigs: "Configs",
         navFormats: "Formats",
         navApps: "Clients",
         portalKicker: "Magnus Subscription Terminal",
@@ -587,6 +626,16 @@
         supportDesc: "Need assistance or configuration help? Reach out directly via Telegram support.",
         universalLink: "Universal Subscription Console",
         universalDesc: "Switch formats below or copy the smart auto-detecting subscription endpoint.",
+        configsTitle: "Individual Configurations",
+        configsDesc: "Inspect active node links individually, copy a single config, scan its QR code, or copy the full list.",
+        configsFilterPh: "Filter by node name, protocol, or host...",
+        configsLoading: "Loading individual configurations...",
+        configsEmpty: "No matching configurations available.",
+        configsError: "Could not load individual configurations.",
+        copyAllConfigs: "Copy All Configs",
+        allConfigsCopied: "All configurations copied!",
+        refresh: "Refresh",
+        qrBtn: "QR",
         availableFormats: "Explicit Format Endpoints",
         formatsDesc: "Direct fixed-format endpoints for manual client import.",
         oneClickImport: "One-Click Client Import",
@@ -610,6 +659,7 @@
       fa: {
         navOverview: "نمای کلی",
         navUniversal: "لینک هوشمند",
+        navConfigs: "کانفیگ‌ها",
         navFormats: "فرمت‌ها",
         navApps: "کلاینت‌ها",
         portalKicker: "ترمینال اشتراک ماگنوس",
@@ -624,6 +674,16 @@
         supportDesc: "برای دریافت راهنمایی یا رفع مشکل اتصال می‌توانید با پشتیبانی تلگرام در ارتباط باشید.",
         universalLink: "کنسول لینک هوشمند و فرمت‌ها",
         universalDesc: "فرمت دلخواه را انتخاب کنید یا لینک هوشمند با تشخیص خودکار کلاینت را کپی نمایید.",
+        configsTitle: "کانفیگ‌های تکی و اختصاصی",
+        configsDesc: "دریافت تکی هر کانفیگ با امکان کپی مستقیم، نمایش کد QR یا کپی یکجای تمامی کانفیگ‌ها.",
+        configsFilterPh: "جستجو بر اساس نام نود، پروتکل یا آدرس...",
+        configsLoading: "در حال دریافت لیست کانفیگ‌ها...",
+        configsEmpty: "هیچ کانفیگی برای نمایش یافت نشد.",
+        configsError: "خطا در دریافت لیست کانفیگ‌ها.",
+        copyAllConfigs: "کپی همه کانفیگ‌ها",
+        allConfigsCopied: "تمامی کانفیگ‌ها در حافظه کپی شدند!",
+        refresh: "بروزرسانی",
+        qrBtn: "کیوآر",
         availableFormats: "لینک‌های فرمت اختصاصی",
         formatsDesc: "لینک مستقیم هر فرمت برای وارد کردن دستی در کلاینت.",
         oneClickImport: "اتصال سریع به برنامه‌ها",
@@ -710,6 +770,11 @@
         }
       });
 
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        const key = el.getAttribute('data-i18n-ph');
+        if (key && t[key]) el.placeholder = t[key];
+      });
+
       const badge = document.getElementById('status-badge');
       if (badge) {
         const rawCode = (badge.dataset.status || badge.textContent || 'active').trim();
@@ -733,6 +798,7 @@
       currentLang = currentLang === 'en' ? 'fa' : 'en';
       try { localStorage.setItem('magnus-sub-lang', currentLang); } catch (e) {}
       applyLang();
+      if (typeof renderIndividualConfigs === 'function') renderIndividualConfigs();
     }
 
     function selectActiveFormat(fmt, btn) {
@@ -836,7 +902,224 @@
       return normalLink;
     }
 
+    async function copyPlainText(text, toastMsg) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.style.cssText = 'position:fixed;left:-9999px;opacity:0;';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+        }
+        showToast(toastMsg || I18N[currentLang].copied);
+        return true;
+      } catch (e) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.cssText = 'position:fixed;left:-9999px;opacity:0;';
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        document.body.removeChild(temp);
+        showToast(toastMsg || I18N[currentLang].copied);
+        return true;
+      }
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseConfigLines(rawText) {
+      let decoded = String(rawText || '').trim();
+      if (!decoded) return [];
+      const hasScheme = /^(vless|trojan|vmess|ss|hysteria2|hy2|tuic):\/\//im.test(decoded);
+      if (!hasScheme) {
+        decoded = safeAtob(decoded).trim();
+      }
+      const lines = decoded.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const schemeRe = /^(vless|trojan|vmess|ss|hysteria2|hy2|tuic):\/\//i;
+      const items = [];
+      lines.forEach((uri, idx) => {
+        if (!schemeRe.test(uri)) return;
+        const proto = uri.split('://')[0].toLowerCase();
+        let remark = '';
+        const hashIdx = uri.indexOf('#');
+        if (hashIdx !== -1) {
+          const rawFrag = uri.slice(hashIdx + 1);
+          try { remark = decodeURIComponent(rawFrag); } catch (e) { remark = rawFrag; }
+        }
+        if (!remark && proto === 'vmess') {
+          try {
+            const payload = safeAtob(uri.slice(8).split('#')[0].trim());
+            const obj = JSON.parse(payload);
+            if (obj && obj.ps) remark = String(obj.ps);
+          } catch (e) {}
+        }
+        if (!remark) remark = proto.toUpperCase() + ' Node #' + (items.length + 1);
+
+        let endpoint = '';
+        if (proto === 'vmess') {
+          try {
+            const obj = JSON.parse(safeAtob(uri.slice(8).split('#')[0].trim()));
+            if (obj && obj.add) endpoint = obj.add + (obj.port ? ':' + obj.port : '');
+          } catch (e) {}
+        } else {
+          const noFrag = hashIdx !== -1 ? uri.slice(0, hashIdx) : uri;
+          const noQuery = noFrag.split('?')[0];
+          const atIdx = noQuery.lastIndexOf('@');
+          if (atIdx !== -1) endpoint = noQuery.slice(atIdx + 1);
+        }
+        items.push({ idx: items.length, uri, proto, remark: remark.trim(), endpoint: endpoint.trim() });
+      });
+      return items;
+    }
+
+    window.__loadedConfigs = [];
+    window.__configsProto = 'all';
+    window.__configsState = 'loading';
+
+    function setConfigsProto(proto, btn) {
+      window.__configsProto = proto || 'all';
+      document.querySelectorAll('#configs-proto-tabs .fmt-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderIndividualConfigs();
+    }
+
+    function renderIndividualConfigs() {
+      const listEl = document.getElementById('configs-list');
+      const countEl = document.getElementById('configs-count');
+      if (!listEl) return;
+      const t = I18N[currentLang];
+      const all = Array.isArray(window.__loadedConfigs) ? window.__loadedConfigs : [];
+
+      if (window.__configsState === 'loading') {
+        if (countEl) countEl.textContent = '...';
+        listEl.innerHTML = `<p class="py-8 text-center text-xs font-mono" style="color: var(--text-muted);">${escapeHtmlSafe(t.configsLoading)}</p>`;
+        return;
+      }
+      if (window.__configsState === 'error') {
+        if (countEl) countEl.textContent = '0';
+        listEl.innerHTML = `<p class="py-8 text-center text-xs font-mono" style="color: var(--crimson-text);">${escapeHtmlSafe(t.configsError)}</p>`;
+        return;
+      }
+
+      const q = (document.getElementById('configs-filter')?.value || '').trim().toLowerCase();
+      const protoFilter = window.__configsProto || 'all';
+      const visible = all.filter(item => {
+        if (protoFilter !== 'all' && item.proto !== protoFilter) return false;
+        if (q) {
+          const hay = (item.remark + ' ' + item.proto + ' ' + item.endpoint + ' ' + item.uri).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) {
+        countEl.textContent = visible.length === all.length ? String(all.length) : `${visible.length} / ${all.length}`;
+      }
+
+      if (visible.length === 0) {
+        listEl.innerHTML = `<p class="py-8 text-center text-xs font-mono" style="color: var(--text-muted);">${escapeHtmlSafe(t.configsEmpty)}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = visible.map((item, displayIdx) => {
+        const num = String(displayIdx + 1).padStart(2, '0');
+        const protoLabel = item.proto.toUpperCase();
+        const meta = item.endpoint ? `${protoLabel} · ${item.endpoint}` : protoLabel;
+        return `
+          <div class="py-3 px-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <span class="text-xs font-mono font-bold tabular-nums pt-0.5 shrink-0" style="color: var(--accent);">${num}</span>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold truncate" style="color: var(--text-primary);" title="${escapeHtmlSafe(item.remark)}">${escapeHtmlSafe(item.remark)}</p>
+                <p class="text-[11px] font-mono tabular-nums truncate mt-0.5" style="color: var(--text-muted);">${escapeHtmlSafe(meta)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 justify-end">
+              <button type="button" onclick="copySingleConfig(${item.idx})" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span>${escapeHtmlSafe(t.copy)}</span>
+              </button>
+              <button type="button" onclick="showSingleConfigQR(${item.idx})" class="btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 whitespace-nowrap" title="${escapeHtmlSafe(t.qrTitle)}">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                <span>${escapeHtmlSafe(t.qrBtn)}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copySingleConfig(idx) {
+      const item = (window.__loadedConfigs || [])[idx];
+      if (!item) return;
+      copyPlainText(item.uri, I18N[currentLang].copied);
+    }
+
+    function showSingleConfigQR(idx) {
+      const item = (window.__loadedConfigs || [])[idx];
+      if (!item) return;
+      showQRModal(item.uri);
+    }
+
+    function copyAllConfigs() {
+      const q = (document.getElementById('configs-filter')?.value || '').trim().toLowerCase();
+      const protoFilter = window.__configsProto || 'all';
+      const all = Array.isArray(window.__loadedConfigs) ? window.__loadedConfigs : [];
+      const list = all.filter(item => {
+        if (protoFilter !== 'all' && item.proto !== protoFilter) return false;
+        if (q && !(item.remark + ' ' + item.proto + ' ' + item.endpoint + ' ' + item.uri).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (list.length === 0) {
+        showToast(I18N[currentLang].configsEmpty);
+        return;
+      }
+      copyPlainText(list.map(x => x.uri).join('\n'), I18N[currentLang].allConfigsCopied);
+    }
+
+    async function loadIndividualConfigs(showNotice) {
+      window.__configsState = 'loading';
+      renderIndividualConfigs();
+      try {
+        const rawInput = document.getElementById('link-raw');
+        let rawUrl = rawInput ? (rawInput.value || '').trim() : '';
+        if (!rawUrl || rawUrl.includes(TOK.syncRaw) || rawUrl.includes(TOK.syncNormal)) {
+          const normalLink = resolveSubscriptionUrl();
+          rawUrl = normalLink + (normalLink.includes('?') ? '&flag=raw' : '?flag=raw');
+        }
+        const res = await fetch(rawUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const textVal = await res.text();
+        window.__loadedConfigs = parseConfigLines(textVal);
+        window.__configsState = window.__loadedConfigs.length > 0 ? 'ready' : 'empty';
+        renderIndividualConfigs();
+        if (showNotice) showToast(I18N[currentLang].refresh);
+      } catch (e) {
+        window.__loadedConfigs = [];
+        window.__configsState = 'error';
+        renderIndividualConfigs();
+        if (showNotice) showToast(I18N[currentLang].configsError);
+      }
+    }
+
     async function fetchDecodedRawContent() {
+      if (Array.isArray(window.__loadedConfigs) && window.__loadedConfigs.length > 0) {
+        await copyPlainText(window.__loadedConfigs.map(x => x.uri).join('\n'), I18N[currentLang].decodedCopied);
+        return;
+      }
       try {
         const rawInput = document.getElementById('link-raw');
         let rawUrl = rawInput ? rawInput.value : '';
@@ -848,20 +1131,10 @@
         if (!res.ok) throw new Error('Status ' + res.status);
         const textVal = await res.text();
         let decodedText = textVal;
-        if (!textVal.startsWith('vless://') && !textVal.startsWith('trojan://') && !textVal.startsWith('vmess://') && !textVal.startsWith('ss://')) {
+        if (!/^(vless|trojan|vmess|ss|hysteria2|hy2|tuic):\/\//im.test(textVal.trim())) {
           decodedText = safeAtob(textVal.trim());
         }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(decodedText);
-        } else {
-          const temp = document.createElement('textarea');
-          temp.value = decodedText;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand('copy');
-          document.body.removeChild(temp);
-        }
-        showToast(I18N[currentLang].decodedCopied);
+        await copyPlainText(decodedText, I18N[currentLang].decodedCopied);
       } catch (e) {
         showToast(I18N[currentLang].decodedError + ': ' + e.message);
       }
@@ -1040,7 +1313,8 @@
       const normalLink = resolveSubscriptionUrl();
       setupInputs(normalLink, getSsrUserName());
       requestAnimationFrame(updateRings);
-      hydrateFromApi();
+      loadIndividualConfigs(false);
+      hydrateFromApi().then(() => loadIndividualConfigs(false));
     })();
   </script>
 </body>
