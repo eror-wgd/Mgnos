@@ -1,4 +1,4 @@
-# Project Magnus (ماگنوس) Gateway `v3.1.0`
+# Project Magnus (ماگنوس) Gateway `v3.0.4`
 
 > High-Performance, Modular Telemetry Gateway, Dual VLESS & Trojan Proxy, Multi-Client Subscription Engine, and Self-Healing Relay Mesh for Cloudflare Workers & Pages.
 
