@@ -6915,6 +6915,34 @@ function validateNameStrategy(strategy) {
     return { valid: unknownTags.length === 0, unknownTags };
 }
 
+function extractPureIpForGeo(raw) {
+    if (!raw) return "";
+    let s = String(raw).split("#")[0].trim();
+    if (s.startsWith("[")) {
+        const end = s.indexOf("]");
+        return (end !== -1 ? s.slice(1, end) : s.replace(/[\[\]]/g, "")).trim();
+    }
+    const colonCount = (s.match(/:/g) || []).length;
+    if (colonCount === 1) return s.split(":")[0].trim();
+    return s;
+}
+
+function stripIpBrackets(addr) {
+    if (!addr) return "";
+    let s = String(addr).trim();
+    if (s.startsWith("[")) {
+        const end = s.indexOf("]");
+        if (end !== -1) return s.slice(1, end).trim();
+    }
+    return s.replace(/^\[|\]$/g, "").trim();
+}
+
+function formatUriHost(addr) {
+    const bare = stripIpBrackets(addr);
+    if (!bare) return "";
+    return bare.includes(":") ? `[${bare}]` : bare;
+}
+
 async function preloadIpFlags(profiles, hostNames) {
     let uniqueIps = new Set();
     profiles.forEach((p) => {
@@ -6940,11 +6968,7 @@ async function preloadIpFlags(profiles, hostNames) {
     for (let i = 0; i < uncached.length; i += 100) {
         let batch = uncached.slice(i, i + 100);
         let queries = batch.map((ip) => {
-            let clean = ip
-                .split(":")[0]
-                .replace(/[\[\]]/g, "")
-                .split("#")[0]
-                .trim();
+            let clean = extractPureIpForGeo(ip);
             return {
                 query: clean,
                 fields: "status,country,countryCode,city,isp,org",
@@ -7002,11 +7026,7 @@ async function preloadIpFlags(profiles, hostNames) {
 
 function getEmojiFlag(ip) {
     if (!ip) return "🌐";
-    let clean = ip
-        .split(":")[0]
-        .replace(/[\[\]]/g, "")
-        .split("#")[0]
-        .trim();
+    let clean = extractPureIpForGeo(ip);
     let geo = ipGeoCache.get(ip) || ipGeoCache.get(clean);
     return geo ? geo.flag : "🌐";
 }
@@ -7020,11 +7040,7 @@ function getGeoInfo(ip) {
             city: "",
             isp: "",
         };
-    let clean = ip
-        .split(":")[0]
-        .replace(/[\[\]]/g, "")
-        .split("#")[0]
-        .trim();
+    let clean = extractPureIpForGeo(ip);
     return (
         ipGeoCache.get(ip) ||
         ipGeoCache.get(clean) || {
@@ -7039,11 +7055,7 @@ function getGeoInfo(ip) {
 
 async function fetchIpGeoData(ip) {
     if (!ip) return null;
-    let clean = ip
-        .split(":")[0]
-        .replace(/[\[\]]/g, "")
-        .split("#")[0]
-        .trim();
+    let clean = extractPureIpForGeo(ip);
     try {
         const res = await fetch(
             `http://ip-api.com/json/${clean}?fields=status,country,countryCode,city,isp,org`,
@@ -7272,6 +7284,7 @@ async function buildUriProfile(
                 extBase += `&allowInsecure=${allowInsecure ? "1" : "0"}`;
                 ips.forEach((ip) => {
                     let _pips = pips.length > 0 ? pips : [null];
+                    let uriHost = formatUriHost(ip);
                     _pips.forEach((selectedProxyIp) => {
                     let ipName = ipNameMap[ip] || "";
                     let vName = getConfigName(
@@ -7302,7 +7315,7 @@ async function buildUriProfile(
                             selectedProxyIp || "",
                         );
                         lines.push(
-                            `${getAlpha()}://${configUuid}@${ip}:${port}?${extBase}#${vName}`,
+                            `${getAlpha()}://${configUuid}@${uriHost}:${port}?${extBase}#${vName}`,
                         );
                     }
                     if (effectiveMode === "beta" || effectiveMode === "both") {
@@ -7326,7 +7339,7 @@ async function buildUriProfile(
                             trojanExtBase += `&pbk=enabled`;
                         trojanExtBase += `&allowInsecure=${allowInsecure ? "1" : "0"}`;
                         lines.push(
-                            `${getBeta()}://${p.id}@${ip}:${port}?${trojanExtBase}#${tName}`,
+                            `${getBeta()}://${p.id}@${uriHost}:${port}?${trojanExtBase}#${tName}`,
                         );
                     }
                     if (sysConfig.enableDirectConfigs && pips.length > 0 && selectedProxyIp === pips[0]) {
@@ -7363,7 +7376,7 @@ async function buildUriProfile(
                             );
                             registerConfigEntry(configUuid, p.id, "");
                             lines.push(
-                                `${getAlpha()}://${configUuid}@${ip}:${port}?${extBase}#${dvName}`,
+                                `${getAlpha()}://${configUuid}@${uriHost}:${port}?${extBase}#${dvName}`,
                             );
                         }
                         if (
@@ -7391,7 +7404,7 @@ async function buildUriProfile(
                                 trojanExtBase2 += `&pbk=enabled`;
                             trojanExtBase2 += `&allowInsecure=${allowInsecure ? "1" : "0"}`;
                             lines.push(
-                                `${getBeta()}://${p.id}@${ip}:${port}?${trojanExtBase2}#${dtName}`,
+                                `${getBeta()}://${p.id}@${uriHost}:${port}?${trojanExtBase2}#${dtName}`,
                             );
                         }
                     }
@@ -7570,7 +7583,7 @@ async function buildYamlProfile(hostName, targetSub = null, allowInsecure = fals
                             selectedProxyIp || "",
                         );
                         proxies.push(
-                            `- name: "${vName.replace(/"/g, '""')}"\n  type: ${getAlpha()}\n  server: ${ip}\n  port: ${port}\n  uuid: ${configUuid}\n  udp: true\n  tls: ${sec}\n  servername: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrVl}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
+                            `- name: "${vName.replace(/"/g, '""')}"\n  type: ${getAlpha()}\n  server: ${stripIpBrackets(ip)}\n  port: ${port}\n  uuid: ${configUuid}\n  udp: true\n  tls: ${sec}\n  servername: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrVl}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
                         );
                     }
                     if (effectiveMode === "beta" || effectiveMode === "both") {
@@ -7606,7 +7619,7 @@ async function buildYamlProfile(hostName, targetSub = null, allowInsecure = fals
                         };
                         let pathStrTr = "/" + btoa(JSON.stringify(payloadTr));
                         proxies.push(
-                            `- name: "${tName.replace(/"/g, '""')}"\n  type: ${getBeta()}\n  server: ${ip}\n  port: ${port}\n  password: "${p.id}"\n  udp: true\n  tls: ${sec}\n  sni: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrTr}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
+                            `- name: "${tName.replace(/"/g, '""')}"\n  type: ${getBeta()}\n  server: ${stripIpBrackets(ip)}\n  port: ${port}\n  password: "${p.id}"\n  udp: true\n  tls: ${sec}\n  sni: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrTr}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
                         );
                     }
                     configIndex++;
@@ -7649,7 +7662,7 @@ async function buildYamlProfile(hostName, targetSub = null, allowInsecure = fals
                             let configUuid = generateConfigUuid(p.id, dcIndex);
                             registerConfigEntry(configUuid, p.id, "");
                             proxies.push(
-                                `- name: "${dvName.replace(/"/g, '""')}"\n  type: ${getAlpha()}\n  server: ${ip}\n  port: ${port}\n  uuid: ${configUuid}\n  udp: true\n  tls: ${sec}\n  servername: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrVl}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
+                                `- name: "${dvName.replace(/"/g, '""')}"\n  type: ${getAlpha()}\n  server: ${stripIpBrackets(ip)}\n  port: ${port}\n  uuid: ${configUuid}\n  udp: true\n  tls: ${sec}\n  servername: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrVl}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
                             );
                         }
                         if (
@@ -7704,7 +7717,7 @@ async function buildYamlProfile(hostName, targetSub = null, allowInsecure = fals
                             let pathStrDt =
                                 "/" + btoa(JSON.stringify(payloadDt));
                             proxies.push(
-                                `- name: "${dtName.replace(/"/g, '""')}"\n  type: ${getBeta()}\n  server: ${ip}\n  port: ${port}\n  password: "${p.id}"\n  udp: true\n  tls: ${sec}\n  sni: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrDt}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
+                                `- name: "${dtName.replace(/"/g, '""')}"\n  type: ${getBeta()}\n  server: ${stripIpBrackets(ip)}\n  port: ${port}\n  password: "${p.id}"\n  udp: true\n  tls: ${sec}\n  sni: ${hName}\n  client-fingerprint: ${sysConfig.agent || "random"}\n  network: ws\n  ws-opts:\n    path: "${pathStrDt}"\n    headers:\n      Host: ${hName}\n  skip-cert-verify: ${allowInsecure}\n${sysConfig.enableOpt1 ? "  tfo: true" : ""}`,
                             );
                         }
                         configIndex++;
@@ -8015,12 +8028,13 @@ async function buildClashJsonProfile(
                             selectedProxyIp || "",
                         );
 
+                        let cleanServer = stripIpBrackets(ip);
                         let ob = {
                             name: tagStr,
                             type: k_vl_mode,
-                            server: ip,
+                            server: cleanServer,
                             port: parseInt(port),
-                            "ip-version": "ipv4-prefer",
+                            "ip-version": cleanServer.includes(":") ? "dual" : "ipv4-prefer",
                             tfo: sysConfig.enableOpt1 || false,
                             udp: true,
                             uuid: configUuid,
@@ -8088,12 +8102,13 @@ async function buildClashJsonProfile(
                             selectedProxyIp || "",
                         );
 
+                        let cleanServer = stripIpBrackets(ip);
                         let ob = {
                             name: tagStr,
                             type: k_tr_mode,
-                            server: ip,
+                            server: cleanServer,
                             port: parseInt(port),
-                            "ip-version": "ipv4-prefer",
+                            "ip-version": cleanServer.includes(":") ? "dual" : "ipv4-prefer",
                             tfo: sysConfig.enableOpt1 || false,
                             udp: true,
                             password: p.id,
@@ -8159,12 +8174,13 @@ async function buildClashJsonProfile(
                                 configIndex,
                             );
                             registerConfigEntry(configUuid, p.id, "");
+                            let cleanServer = stripIpBrackets(ip);
                             let ob = {
                                 name: tagStr,
                                 type: k_vl_mode,
-                                server: ip,
+                                server: cleanServer,
                                 port: parseInt(port),
-                                "ip-version": "ipv4-prefer",
+                                "ip-version": cleanServer.includes(":") ? "dual" : "ipv4-prefer",
                                 tfo: sysConfig.enableOpt1 || false,
                                 udp: true,
                                 uuid: configUuid,
@@ -8226,12 +8242,13 @@ async function buildClashJsonProfile(
                                 p.id,
                                 configIndex,
                             );
+                            let cleanServer = stripIpBrackets(ip);
                             let ob = {
                                 name: tagStr,
                                 type: k_tr_mode,
-                                server: ip,
+                                server: cleanServer,
                                 port: parseInt(port),
-                                "ip-version": "ipv4-prefer",
+                                "ip-version": cleanServer.includes(":") ? "dual" : "ipv4-prefer",
                                 tfo: sysConfig.enableOpt1 || false,
                                 udp: true,
                                 password: p.id,
@@ -8489,7 +8506,7 @@ async function buildVJsonProfile(hostName, targetSub = null, allowInsecure = fal
                                 tag: tag,
                                 protocol: "vless",
                                 settings: {
-                                    vnext: [{ address: ip, port: parseInt(port), users: [{ id: configUuid, encryption: "none" }] }]
+                                    vnext: [{ address: stripIpBrackets(ip), port: parseInt(port), users: [{ id: configUuid, encryption: "none" }] }]
                                 },
                                 streamSettings: {
                                     network: "ws",
@@ -8511,7 +8528,7 @@ async function buildVJsonProfile(hostName, targetSub = null, allowInsecure = fal
                                 tag: tag,
                                 protocol: "trojan",
                                 settings: {
-                                    servers: [{ address: ip, port: parseInt(port), password: p.id }]
+                                    servers: [{ address: stripIpBrackets(ip), port: parseInt(port), password: p.id }]
                                 },
                                 streamSettings: {
                                     network: "ws",
@@ -8580,7 +8597,7 @@ function createGamingConfigObject({
     wsPath,
     remarks,
 }) {
-    const cleanAddress = String(address || "").replace(/^\[|\]$/g, "");
+    const cleanAddress = stripIpBrackets(address);
     const numericPort = parseInt(port || "443", 10) || 443;
     const isTrojan = protocol === "trojan" || protocol === "tr";
     const outboundSettings = isTrojan
@@ -9079,7 +9096,7 @@ async function buildSingBoxJsonProfile(hostName, targetSub = null, allowInsecure
                         let ob = {
                             type: k_vl_mode,
                             tag: tagStr,
-                            server: ip,
+                            server: stripIpBrackets(ip),
                             server_port: parseInt(port),
                             tcp_fast_open: sysConfig.enableOpt1 || false,
                             uuid: configUuid,
@@ -9149,7 +9166,7 @@ async function buildSingBoxJsonProfile(hostName, targetSub = null, allowInsecure
                         let ob = {
                             type: k_tr_mode,
                             tag: tagStr,
-                            server: ip,
+                            server: stripIpBrackets(ip),
                             server_port: parseInt(port),
                             tcp_fast_open: sysConfig.enableOpt1 || false,
                             password: p.id,
@@ -9217,7 +9234,7 @@ async function buildSingBoxJsonProfile(hostName, targetSub = null, allowInsecure
                             let ob = {
                                 type: k_vl_mode,
                                 tag: tagStr,
-                                server: ip,
+                                server: stripIpBrackets(ip),
                                 server_port: parseInt(port),
                                 tcp_fast_open: sysConfig.enableOpt1 || false,
                                 uuid: configUuid,
@@ -9282,7 +9299,7 @@ async function buildSingBoxJsonProfile(hostName, targetSub = null, allowInsecure
                             let ob = {
                                 type: k_tr_mode,
                                 tag: tagStr,
-                                server: ip,
+                                server: stripIpBrackets(ip),
                                 server_port: parseInt(port),
                                 tcp_fast_open: sysConfig.enableOpt1 || false,
                                 password: p.id,

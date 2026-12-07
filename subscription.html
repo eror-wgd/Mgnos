@@ -1113,7 +1113,37 @@
           sni = q.get('sni') || q.get('host') || address;
           host = q.get('host') || sni || address;
           wsPath = q.get('path') || '/';
-        } catch (e) {}
+        } catch (e) {
+          const noFrag = String(item.uri || '').split('#')[0];
+          const qSplit = noFrag.split('?');
+          const authPart = (qSplit[0].split('://')[1] || '');
+          const atIdx = authPart.lastIndexOf('@');
+          const hostPort = atIdx !== -1 ? authPart.slice(atIdx + 1) : authPart;
+          cred = atIdx !== -1 ? decodeURIComponent(authPart.slice(0, atIdx)) : '';
+          if (hostPort.startsWith('[')) {
+            const endBr = hostPort.indexOf(']');
+            address = endBr !== -1 ? hostPort.slice(1, endBr) : hostPort.replace(/[\[\]]/g, '');
+            const afterBr = endBr !== -1 ? hostPort.slice(endBr + 1) : '';
+            if (afterBr.startsWith(':')) port = parseInt(afterBr.slice(1), 10) || 443;
+          } else {
+            const lastCol = hostPort.lastIndexOf(':');
+            if (lastCol !== -1) {
+              address = hostPort.slice(0, lastCol);
+              port = parseInt(hostPort.slice(lastCol + 1), 10) || 443;
+            } else {
+              address = hostPort;
+            }
+          }
+          const q = new URLSearchParams(qSplit[1] || '');
+          network = q.get('type') || 'ws';
+          security = q.get('security') || (port === 443 ? 'tls' : 'none');
+          const aiVal = q.get('allowInsecure');
+          allowInsecure = aiVal === '1' || aiVal === 'true';
+          fp = q.get('fp') || 'chrome';
+          sni = q.get('sni') || q.get('host') || address;
+          host = q.get('host') || sni || address;
+          wsPath = q.get('path') || '/';
+        }
       }
 
       const outboundSettings = proto === 'trojan'
