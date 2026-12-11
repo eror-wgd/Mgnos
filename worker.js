@@ -73,7 +73,13 @@ const SYSTEM_DEFAULTS = {
         { name: "📊 {usage}", enabled: true },
         { name: "📅 {expiry}", enabled: true },
     ],
+    requestsPerGb: 6000,
 };
+
+function getRequestsPerGb() {
+    const val = Number(sysConfig?.requestsPerGb);
+    return Number.isFinite(val) && val >= 1 ? Math.floor(val) : 6000;
+}
 
 let sysConfig = { ...SYSTEM_DEFAULTS };
 let isolateStartTime = 0;
@@ -377,8 +383,9 @@ function trackUsage(uuid, bytes, env, ctx) {
                             u.limitTotalReq &&
                             sysU.reqs >= u.limitTotalReq
                         ) {
-                            let usedGB = (sysU.reqs / 6000).toFixed(2);
-                            let limitGB = (u.limitTotalReq / 6000).toFixed(2);
+                            const rPerGb = getRequestsPerGb();
+                            let usedGB = (sysU.reqs / rPerGb).toFixed(2);
+                            let limitGB = (u.limitTotalReq / rPerGb).toFixed(2);
                             reason = `Traffic limit exceeded (${usedGB}GB / ${limitGB}GB)`;
                         }
                         if (reason) {
@@ -677,10 +684,11 @@ export default {
                                 const dailyReqs = sysU.lastDay === todayDate ? (sysU.dReqs || 0) : 0;
                                 const limitTotal = targetUser.limitTotalReq || 0;
                                 const limitDaily = targetUser.limitDailyReq || 0;
-                                const totalGb = (totalReqs / 6000).toFixed(2);
-                                const limitTotalGb = limitTotal ? (limitTotal / 6000).toFixed(2) : '9999';
-                                const dailyGb = (dailyReqs / 6000).toFixed(2);
-                                const limitDailyGb = limitDaily ? (limitDaily / 6000).toFixed(2) : '9999';
+                                const rPerGb = getRequestsPerGb();
+                                const totalGb = (totalReqs / rPerGb).toFixed(2);
+                                const limitTotalGb = limitTotal ? (limitTotal / rPerGb).toFixed(2) : '9999';
+                                const dailyGb = (dailyReqs / rPerGb).toFixed(2);
+                                const limitDailyGb = limitDaily ? (limitDaily / rPerGb).toFixed(2) : '9999';
                                 const totalPercent = limitTotal ? Math.min(100, (totalReqs / limitTotal) * 100).toFixed(1) : '0';
                                 const dailyPercent = limitDaily ? Math.min(100, (dailyReqs / limitDaily) * 100).toFixed(1) : '0';
                                 let expiryDateTxt = '2099-01-01';
@@ -794,11 +802,12 @@ export default {
                             expiryMs = sysConfig.expiryMs || 0;
                         }
 
+                        const rPerGb = getRequestsPerGb();
                         let usedBytes = Math.floor(
-                            totalReqs * (1073741824 / 6000),
+                            totalReqs * (1073741824 / rPerGb),
                         );
                         let limitBytes = Math.floor(
-                            limitTotal * (1073741824 / 6000),
+                            limitTotal * (1073741824 / rPerGb),
                         );
                         let expireSec = expiryMs
                             ? Math.floor(expiryMs / 1000)
@@ -885,10 +894,11 @@ export default {
                         const dailyReqs = sysU.lastDay === todayDate ? (sysU.dReqs || 0) : 0;
                         const limitTotal = targetUser.limitTotalReq || 0;
                         const limitDaily = targetUser.limitDailyReq || 0;
-                        const totalGb = (totalReqs / 6000).toFixed(2);
-                        const limitTotalGb = limitTotal ? (limitTotal / 6000).toFixed(2) : '9999';
-                        const dailyGb = (dailyReqs / 6000).toFixed(2);
-                        const limitDailyGb = limitDaily ? (limitDaily / 6000).toFixed(2) : '9999';
+                        const rPerGb = getRequestsPerGb();
+                        const totalGb = (totalReqs / rPerGb).toFixed(2);
+                        const limitTotalGb = limitTotal ? (limitTotal / rPerGb).toFixed(2) : '9999';
+                        const dailyGb = (dailyReqs / rPerGb).toFixed(2);
+                        const limitDailyGb = limitDaily ? (limitDaily / rPerGb).toFixed(2) : '9999';
                         let expiryDateTxt = '2099-01-01';
                         let isExpired = false;
                         if (targetUser.expiryMs) {
@@ -1468,11 +1478,12 @@ async function handleUsersApi(request, env, ctx) {
                     dReqs: 0,
                     lastDay: "",
                 };
+                const rPerGb = getRequestsPerGb();
                 const usedBytes = Math.floor(
-                    (sysU.reqs || 0) * (1073741824 / 6000),
+                    (sysU.reqs || 0) * (1073741824 / rPerGb),
                 );
                 const limitBytes = u.limitTotalReq
-                    ? Math.floor(u.limitTotalReq * (1073741824 / 6000))
+                    ? Math.floor(u.limitTotalReq * (1073741824 / rPerGb))
                     : 0;
                 const isExpired = u.expiryMs && Date.now() > u.expiryMs;
                 let status = "active";
@@ -1520,11 +1531,12 @@ async function handleUsersApi(request, env, ctx) {
                 dReqs: 0,
                 lastDay: "",
             };
+            const rPerGb = getRequestsPerGb();
             const usedBytes = Math.floor(
-                (sysU.reqs || 0) * (1073741824 / 6000),
+                (sysU.reqs || 0) * (1073741824 / rPerGb),
             );
             const limitBytes = u.limitTotalReq
-                ? Math.floor(u.limitTotalReq * (1073741824 / 6000))
+                ? Math.floor(u.limitTotalReq * (1073741824 / rPerGb))
                 : 0;
             const isExpired = u.expiryMs && Date.now() > u.expiryMs;
             let status = "active";
@@ -1585,10 +1597,10 @@ async function handleUsersApi(request, env, ctx) {
                 id: newId,
                 name: name,
                 limitTotalReq: trafficLimit
-                    ? Math.floor(parseFloat(trafficLimit) * 6000)
+                    ? Math.floor(parseFloat(trafficLimit) * getRequestsPerGb())
                     : null,
                 limitDailyReq: body.dailyLimit
-                    ? Math.floor(parseFloat(body.dailyLimit) * 6000)
+                    ? Math.floor(parseFloat(body.dailyLimit) * getRequestsPerGb())
                     : null,
                 expiryMs: expiryDays
                     ? Date.now() + parseInt(expiryDays) * 86400000
@@ -1653,11 +1665,11 @@ async function handleUsersApi(request, env, ctx) {
             if (body.name !== undefined) u.name = body.name;
             if (body.trafficLimit !== undefined)
                 u.limitTotalReq = body.trafficLimit
-                    ? Math.floor(parseFloat(body.trafficLimit) * 6000)
+                    ? Math.floor(parseFloat(body.trafficLimit) * getRequestsPerGb())
                     : null;
             if (body.dailyLimit !== undefined)
                 u.limitDailyReq = body.dailyLimit
-                    ? Math.floor(parseFloat(body.dailyLimit) * 6000)
+                    ? Math.floor(parseFloat(body.dailyLimit) * getRequestsPerGb())
                     : null;
             if (body.expiryDays !== undefined)
                 u.expiryMs = body.expiryDays
@@ -1885,9 +1897,9 @@ async function handleStatsApi(request, env) {
                     },
                     traffic: {
                         totalRequests: totalTrafficReqs,
-                        totalGB: (totalTrafficReqs / 6000).toFixed(2),
+                        totalGB: (totalTrafficReqs / getRequestsPerGb()).toFixed(2),
                         dailyRequests: dailyTrafficReqs,
-                        dailyGB: (dailyTrafficReqs / 6000).toFixed(2),
+                        dailyGB: (dailyTrafficReqs / getRequestsPerGb()).toFixed(2),
                     },
                     usage: usageData,
                 system: {
@@ -2603,6 +2615,10 @@ async function handleConfigSync(request, env, ctx) {
         if (data.config) {
             const preserveApiKeys = sysConfig.panelApiKeys || [];
             nextConfig = { ...sysConfig, ...data.config };
+            const parsedReqsPerGb = Number(nextConfig.requestsPerGb);
+            nextConfig.requestsPerGb = Number.isFinite(parsedReqsPerGb) && parsedReqsPerGb >= 1
+                ? Math.floor(parsedReqsPerGb)
+                : 6000;
             if (Array.isArray(nextConfig.users)) {
                 nextConfig.users = nextConfig.users.map(u => ({...u}));
             }
@@ -3586,9 +3602,10 @@ async function handleTelegramWebhook(request, env, hostName, ctx) {
             const limitDailyTxt = u.limitDailyReq
                 ? `${u.limitDailyReq}`
                 : t("unlimited");
-            const usedGB = (userReqs / 6000).toFixed(2);
+            const rPerGb = getRequestsPerGb();
+            const usedGB = (userReqs / rPerGb).toFixed(2);
             const limitGB = u.limitTotalReq
-                ? (u.limitTotalReq / 6000).toFixed(2)
+                ? (u.limitTotalReq / rPerGb).toFixed(2)
                 : t("unlimited");
 
             let expTxt = t("unlimited");
@@ -4267,8 +4284,9 @@ async function handleTelegramWebhook(request, env, hostName, ctx) {
                     statsText += `📌 **${t("current_panel")}**: ${activePanel.isLocal ? "🏠" : "🌐"} ${activePanel.name}\n`;
                     statsText += `━━━━━━━━━━━━━━━━\n`;
                     statsText += `👥 **${t("dash_total")}**: ${Array.isArray(users) ? users.length : "N/A"}\n`;
-                    statsText += `📊 **${t("total_traffic")}**: ${(totalReqs / 6000).toFixed(2)} GB\n`;
-                    statsText += `📅 **${t("daily_traffic")}**: ${(dailyReqs / 6000).toFixed(2)} GB\n`;
+                    const rPerGb = getRequestsPerGb();
+                    statsText += `📊 **${t("total_traffic")}**: ${(totalReqs / rPerGb).toFixed(2)} GB\n`;
+                    statsText += `📅 **${t("daily_traffic")}**: ${(dailyReqs / rPerGb).toFixed(2)} GB\n`;
                     if (!isRemotePanel) {
                         const upSeconds = Math.floor(
                             (Date.now() - isolateStartTime) / 1000,
@@ -5391,8 +5409,8 @@ async function handleTelegramWebhook(request, env, hostName, ctx) {
                                 {
                                     key: activePanel.apiKey,
                                     name: name,
-                                    trafficLimit: tReq ? tReq / 6000 : 0,
-                                    dailyLimit: dReq ? dReq / 6000 : 0,
+                                    trafficLimit: tReq ? tReq / getRequestsPerGb() : 0,
+                                    dailyLimit: dReq ? dReq / getRequestsPerGb() : 0,
                                     expiryDays: days || 0,
                                 },
                             );
@@ -5512,8 +5530,8 @@ async function handleTelegramWebhook(request, env, hostName, ctx) {
                                 uuid,
                                 {
                                     key: activePanel.apiKey,
-                                    trafficLimit: tReq ? tReq / 6000 : 0,
-                                    dailyLimit: dReq ? dReq / 6000 : 0,
+                                    trafficLimit: tReq ? tReq / getRequestsPerGb() : 0,
+                                    dailyLimit: dReq ? dReq / getRequestsPerGb() : 0,
                                     expiryDays: days || 0,
                                 },
                             );
@@ -6655,9 +6673,10 @@ function getSubscriptionStats(targetSub = null) {
     let sysU = sysUsageCache?.users?.[idClean] || { reqs: 0, dReqs: 0 };
     let totalReqs = sysU.reqs || 0;
 
-    let totalGb = (totalReqs / 6000).toFixed(2);
+    const rPerGb = getRequestsPerGb();
+    let totalGb = (totalReqs / rPerGb).toFixed(2);
     let limitTotalGb = limitTotalReq
-        ? (limitTotalReq / 6000).toFixed(2)
+        ? (limitTotalReq / rPerGb).toFixed(2)
         : "Unlimited";
 
     let expiryDateTxt = "Never Expire";

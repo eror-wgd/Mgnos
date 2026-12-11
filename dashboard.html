@@ -1281,6 +1281,11 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                                       <input type="text" id="cfg-name-prefix" placeholder="Core" class="w-full px-3.5 py-2.5 text-sm outline-none">
                                       <p class="text-[11px] mt-1" style="color: var(--color-text-muted);" data-i18n="html_desc_prefix_note"></p>
                                   </div>
+                                  <div class="space-y-1.5">
+                                      <label class="block text-[11px] font-mono uppercase tracking-wider font-semibold" style="color: var(--color-text-muted);" data-i18n="lbl_reqs_per_gb">Requests per 1 GB</label>
+                                      <input type="number" id="cfg-reqs-per-gb" min="1" step="1" placeholder="6000" class="w-full px-3.5 py-2.5 font-mono text-sm outline-none">
+                                      <p class="text-[11px] mt-1" style="color: var(--color-text-muted);" data-i18n="desc_reqs_per_gb">Number of requests equivalent to 1 GB for traffic calculation (default: 6000).</p>
+                                  </div>
                                   <div class="border-t border-[var(--color-border)] pt-4">
                                       <div class="flex items-center justify-between gap-3 mb-3">
                                           <div>
@@ -2305,6 +2310,8 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               backup_restore_title: "Backup & Restore", export_btn: "Export Configuration (JSON)", import_btn: "Import Configuration (JSON)",
               lbl_strategy: "Configuration Name Strategy", lbl_prefix: "Custom Name Prefix",
               html_desc_prefix_note: "This prefix replaces <code class='font-mono text-primary'>{PREFIX}</code> in your naming strategy.",
+              lbl_reqs_per_gb: "Requests per 1 GB (Traffic)",
+              desc_reqs_per_gb: "Defines how many requests equal 1 GB for traffic calculation and limits (default: 6000).",
               lbl_proxy_ips: "Proxy IPs", lbl_assigned_nodes: "Assigned Nodes", lbl_protocol_mode: "Protocol Mode", lbl_max_configs: "Max Configs",
               desc_assigned_nodes: "Empty = all nodes", lbl_nat64: "NAT64 Prefix",
               desc_nat64: "Optional. Converts IPv4 Proxy IPs to NAT64 IPv6 addresses.",
@@ -2412,6 +2419,8 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               backup_restore_title: "پشتیبان‌گیری و بازیابی", export_btn: "برون‌بری پیکربندی (JSON)", import_btn: "درون‌ریزی پیکربندی (JSON)",
               lbl_strategy: "روش نام‌گذاری کانفیگ‌ها", lbl_prefix: "پیشوند نام کانفیگ‌ها",
               html_desc_prefix_note: "این پیشوند جایگزین <code class='font-mono text-primary'>{PREFIX}</code> می‌شود.",
+              lbl_reqs_per_gb: "تعداد درخواست معادل ۱ گیگابایت",
+              desc_reqs_per_gb: "مشخص می‌کند هر چند درخواست برای محاسبه ترافیک و محدودیت معادل ۱ گیگابایت است (پیش‌فرض: ۶۰۰۰).",
               lbl_proxy_ips: "آی‌پی‌های پروکسی", lbl_assigned_nodes: "نودهای اختصاصی", lbl_protocol_mode: "پروتکل", lbl_max_configs: "حداکثر کانفیگ",
               desc_assigned_nodes: "خالی = همه نودها", lbl_nat64: "پیشوند NAT64",
               desc_nat64: "اختیاری. تبدیل آی‌پی پروکسی IPv4 به NAT64 IPv6.",
@@ -3118,6 +3127,12 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           return (window._fakeConfigs || []).filter(item => item && String(item.name || '').trim() !== '');
       }
 
+      function getRequestsPerGb() {
+          const el = document.getElementById('cfg-reqs-per-gb');
+          const raw = el && el.value !== '' ? Number(el.value) : Number(window.currentConfig?.requestsPerGb);
+          return Number.isFinite(raw) && raw >= 1 ? Math.floor(raw) : 6000;
+      }
+
       function exportConfig() {
           const getVal = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
           const getChk = (id) => { const el = document.getElementById(id); return el ? !!el.checked : false; };
@@ -3139,6 +3154,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               enableDirectConfigs: getChk('cfg-direct-configs'),
               nameStrategy: getVal('cfg-name-strategy'),
               namePrefix: getVal('cfg-name-prefix'),
+              requestsPerGb: getRequestsPerGb(),
               enableOpt1: getChk('cfg-tfo'),
               enableOpt2: getChk('cfg-ech'),
               tgToken: getVal('cfg-tg-token'),
@@ -3205,6 +3221,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                   mapId('cfg-direct-configs', conf.enableDirectConfigs);
                   mapId('cfg-name-strategy', conf.nameStrategy);
                   mapId('cfg-name-prefix', conf.namePrefix);
+                  mapId('cfg-reqs-per-gb', conf.requestsPerGb);
                   mapId('cfg-tfo', conf.enableOpt1);
                   mapId('cfg-ech', conf.enableOpt2);
                   mapId('cfg-tg-token', conf.tgToken);
@@ -3355,6 +3372,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
                   setVal('cfg-upstream', c.cascade || '');
                   setVal('cfg-name-strategy', c.nameStrategy || 'default');
                   setVal('cfg-name-prefix', c.namePrefix || 'Core');
+                  setVal('cfg-reqs-per-gb', c.requestsPerGb || 6000);
                   setChk('cfg-tfo', c.enableOpt1);
                   setChk('cfg-ech', c.enableOpt2);
                   setVal('cfg-tg-token', c.tgToken || '');
@@ -3477,6 +3495,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               cascade: getVal('cfg-upstream', '').trim(),
               nameStrategy: getVal('cfg-name-strategy', 'default').trim() || 'default',
               namePrefix: getVal('cfg-name-prefix', 'Core').trim() || 'Core',
+              requestsPerGb: Math.max(1, parseInt(getVal('cfg-reqs-per-gb', '6000'), 10) || 6000),
               enableOpt1: getChk('cfg-tfo'),
               enableOpt2: getChk('cfg-ech'),
               tgToken: getVal('cfg-tg-token', '').trim(),
@@ -3513,6 +3532,7 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               showToast(i18n[lang]?.msg_saved || 'Saved!');
               syncLocalProfilesFromConfig();
               renderProfilesView();
+              renderUsersTable();
               updateUI();
               if (res.data && res.data.newRoute && ('/' + res.data.newRoute) !== baseRoute && res.data.newRoute !== baseRoute.replace(/^\//, '')) {
                   baseRoute = '/' + res.data.newRoute;
@@ -3597,9 +3617,10 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           const statAct = document.getElementById('stat-active-users');
           const statTrf = document.getElementById('stat-total-traffic');
           const statDis = document.getElementById('stat-auto-disabled');
+          const reqsPerGb = getRequestsPerGb();
           if (statTot) statTot.textContent = String(users.length);
           if (statAct) statAct.textContent = `${activeCnt} / ${pausedCnt}`;
-          if (statTrf) statTrf.textContent = `${(totalBytesReqs / 6000).toFixed(2)} ${gbUnit}`;
+          if (statTrf) statTrf.textContent = `${(totalBytesReqs / reqsPerGb).toFixed(2)} ${gbUnit}`;
           if (statDis) statDis.textContent = String(autoDisabledCnt);
 
           const disPanel = document.getElementById('disabled-users-panel');
@@ -3654,9 +3675,9 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           const btnSubText = lang === 'fa' ? 'لینک ساب' : 'Sub Link';
 
           cont.innerHTML = filtered.map(({ u, reqs, dReqs, isExpired, isAutoDisabled }) => {
-              const usedGb = (reqs / 6000).toFixed(2);
-              const limitGb = u.limitTotalReq ? (u.limitTotalReq / 6000).toFixed(1) : '∞';
-              const dailyGb = (dReqs / 6000).toFixed(2);
+              const usedGb = (reqs / reqsPerGb).toFixed(2);
+              const limitGb = u.limitTotalReq ? (u.limitTotalReq / reqsPerGb).toFixed(1) : '∞';
+              const dailyGb = (dReqs / reqsPerGb).toFixed(2);
               const pct = u.limitTotalReq ? Math.min(100, Math.round((reqs / u.limitTotalReq) * 100)) : 0;
               const statusTxt = isExpired
                   ? (i18n[lang]?.status_expired || 'Expired')
@@ -4062,8 +4083,8 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               id: crypto.randomUUID(),
               name,
               customName,
-              limitTotalReq: !isNaN(totalGb) && totalGb > 0 ? Math.floor(totalGb * 6000) : null,
-              limitDailyReq: !isNaN(dailyGb) && dailyGb > 0 ? Math.floor(dailyGb * 6000) : null,
+              limitTotalReq: !isNaN(totalGb) && totalGb > 0 ? Math.floor(totalGb * getRequestsPerGb()) : null,
+              limitDailyReq: !isNaN(dailyGb) && dailyGb > 0 ? Math.floor(dailyGb * getRequestsPerGb()) : null,
               expiryMs: !isNaN(expDays) && expDays > 0 ? (Date.now() + expDays * 86400000) : null,
               connLimit: !isNaN(connLimitVal) && connLimitVal > 0 ? connLimitVal : null,
               maxConfigs: !isNaN(maxConfigsVal) && maxConfigsVal > 0 ? maxConfigsVal : null,
@@ -4106,8 +4127,9 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
           document.getElementById('edit-user-id').value = u.id;
           document.getElementById('edit-user-name').value = u.name || '';
           document.getElementById('edit-user-custom-name').value = u.customName || '';
-          document.getElementById('edit-user-total-reqs').value = u.limitTotalReq ? (u.limitTotalReq / 6000).toFixed(2).replace(/\.00$/, '') : '';
-          document.getElementById('edit-user-daily-reqs').value = u.limitDailyReq ? (u.limitDailyReq / 6000).toFixed(2).replace(/\.00$/, '') : '';
+          const rPerGb = getRequestsPerGb();
+          document.getElementById('edit-user-total-reqs').value = u.limitTotalReq ? (u.limitTotalReq / rPerGb).toFixed(2).replace(/\.00$/, '') : '';
+          document.getElementById('edit-user-daily-reqs').value = u.limitDailyReq ? (u.limitDailyReq / rPerGb).toFixed(2).replace(/\.00$/, '') : '';
           document.getElementById('edit-user-days').value = u.expiryMs ? Math.max(0, Math.ceil((u.expiryMs - Date.now()) / 86400000)) : '';
           document.getElementById('edit-user-conn-limit').value = u.connLimit || '';
           document.getElementById('edit-user-max-configs').value = u.maxConfigs || '';
@@ -4203,8 +4225,8 @@ proxyip.cmliussss.net" class="w-full px-3.5 py-2.5 font-mono text-sm resize-none
               ...prevSnapshot,
               name,
               customName: document.getElementById('edit-user-custom-name')?.value.trim() || null,
-              limitTotalReq: !isNaN(totalGb) && totalGb > 0 ? Math.floor(totalGb * 6000) : null,
-              limitDailyReq: !isNaN(dailyGb) && dailyGb > 0 ? Math.floor(dailyGb * 6000) : null,
+              limitTotalReq: !isNaN(totalGb) && totalGb > 0 ? Math.floor(totalGb * getRequestsPerGb()) : null,
+              limitDailyReq: !isNaN(dailyGb) && dailyGb > 0 ? Math.floor(dailyGb * getRequestsPerGb()) : null,
               expiryMs: !isNaN(expDays) && expDays > 0 ? (Date.now() + expDays * 86400000) : null,
               connLimit: !isNaN(connLimitVal) && connLimitVal > 0 ? connLimitVal : null,
               maxConfigs: !isNaN(maxConfigsVal) && maxConfigsVal > 0 ? maxConfigsVal : null,
